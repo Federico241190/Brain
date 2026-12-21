@@ -532,13 +532,13 @@ function disco(){
   if(!c0.classList.contains('fuoco')){c0.classList.add('fuoco');sCurva()}
   const hNat=[...c0.children].reduce((t,e)=>t+(e.tagName==='svg'?0:e.getBoundingClientRect().height),0)+24;
   let h=Math.min(hNat,2*(cy-128),2*(H-154-cy)),Rt,lato;
-  for(;h>120;h-=10){Rt=Math.max(Ri+18,(h/2)/Math.sin(half)+10);const dy=h/2,ix=cx+Math.sqrt(Math.max(0,Rt*Rt-dy*dy)),ox=Math.min(W-24,cx+Math.sqrt(Math.max(0,r2*r2-dy*dy))-18);if(ox-ix>=230)break}
+  h=Math.max(h,140);for(;;h-=10){Rt=Math.max(Ri+18,(h/2)/Math.sin(half)+10);const dy=h/2,ix=cx+Math.sqrt(Math.max(0,Rt*Rt-dy*dy)),ox=Math.min(W-24,cx+Math.sqrt(Math.max(0,r2*r2-dy*dy))-18);if(ox-ix>=230||h<=140)break}
   lato=y=>{const dy=Math.min(Math.abs(y-cy),Rt-1);return [cx+Math.sqrt(Rt*Rt-dy*dy),Math.min(W-24,cx+Math.sqrt(Math.max(0,r2*r2-dy*dy))-18)]};
   const y0=cy-h/2,y1=cy+h/2,L=cx+Math.sqrt(Math.max(0,Rt*Rt-(h/2)*(h/2))),Rr=lato(cy)[1];
   {const c=f.c;c.classList.add('fuoco');c.__lato=lato;Object.assign(c.style,{left:L+'px',top:y0+'px',width:(Rr-L)+'px',height:(y1-y0)+'px',paddingLeft:'0',paddingRight:'0'});
    if(!c.__curvaScroll){c.__curvaScroll=1;const ri=()=>c.classList.contains('fuoco')&&innerWidth>=1100&&curva(c);c.addEventListener('scroll',ri,{passive:true});
     // quando arrivano i dati (agenda, posta…) le righe cambiano: si ricurvano
-    new MutationObserver(()=>requestAnimationFrame(ri)).observe(c,{childList:true,subtree:true,characterData:true})}
+    new MutationObserver(()=>requestAnimationFrame(()=>c.classList.contains('fuoco')&&innerWidth>=1100&&disco())).observe(c,{childList:true,subtree:true,characterData:true})}
    if(fermo)curva(c);
    if(fermo)requestAnimationFrame(()=>c.classList.add('vis'));else c.classList.remove('vis')}
  }else sec.forEach(({c})=>c&&c.classList.remove('fuoco','vis'));

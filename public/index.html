@@ -301,24 +301,33 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
 /* ===== plancia comandi (schermo grande) ===== */
 #top,#core,#az,#com,#stat,#cal{display:none}
 @media (min-width:1100px){
+  body.cmd{background:radial-gradient(ellipse 60% 55% at 50% 42%,#0c3a75 0%,#062349 38%,#03122b 70%,#020a19 100%)}
+  body.cmd #c{filter:saturate(1.45) brightness(1.3)}
+  body.cmd::after{content:'';position:fixed;z-index:0;pointer-events:none;left:50%;bottom:-120px;width:min(900px,60vw);height:260px;transform:translateX(-50%);border-radius:50%;
+   background:radial-gradient(ellipse at center,rgba(56,189,248,.55) 0%,rgba(14,165,233,.22) 35%,rgba(2,10,25,0) 70%);box-shadow:0 0 0 1px rgba(125,211,252,.25),inset 0 0 0 40px rgba(56,189,248,.04)}
+  body.cmd .fx{opacity:.5}
   body.cmd #days,body.cmd #brand,body.cmd #disco,body.cmd #dock,body.cmd #top{display:none!important}
   body.cmd #dash{position:fixed;inset:34px 30px 30px;display:grid;pointer-events:none;gap:22px 40px;grid-template-columns:minmax(300px,370px) 1fr minmax(300px,370px);grid-template-rows:minmax(0,1.3fr) minmax(0,1fr);
    grid-template-areas:"cal centro task" "stat centro mail";background:none;transform:none;opacity:1;visibility:visible;padding:0;max-height:none;overflow:visible}
   body.cmd #dash .col,body.cmd #dash .duo{display:contents}
   body.cmd #dash .grab,body.cmd #dash #dashx{display:none}
   body.cmd #dash section{position:relative;display:flex!important;flex-direction:column;min-height:0;min-width:0;margin:0;overflow:hidden;padding:16px 18px;pointer-events:auto;
-   border:1px solid rgba(125,211,252,.55)!important;border-radius:14px!important;background:linear-gradient(160deg,rgba(30,64,110,.38),rgba(8,20,40,.55))!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-   box-shadow:0 0 22px rgba(56,189,248,.22),inset 0 1px 0 rgba(186,230,253,.18)!important}
+   border:1.5px solid rgba(56,189,248,.9)!important;border-radius:16px!important;background:linear-gradient(155deg,rgba(29,108,196,.42),rgba(10,40,92,.5) 45%,rgba(6,22,54,.62))!important;backdrop-filter:blur(12px) saturate(1.3);-webkit-backdrop-filter:blur(12px) saturate(1.3);
+   box-shadow:0 0 28px rgba(14,165,233,.45),0 0 70px rgba(14,165,233,.15),inset 0 0 30px rgba(56,189,248,.12),inset 0 1px 0 rgba(186,230,253,.45)!important;transition:transform .5s ease}
   body.cmd #dash section::before,body.cmd #dash section::after{display:none}
   body.cmd #dash section:not(.grande):not(#core):not(#stat):not(:has(#ag)):not(:has(#cr)):not(:has(#po)){display:none!important}
+  body.cmd #dash section:has(#ag),body.cmd #dash #stat{transform-origin:left center;transform:perspective(1300px) rotateY(16deg)}
+  body.cmd #dash section:has(#cr),body.cmd #dash section:has(#po){transform-origin:right center;transform:perspective(1300px) rotateY(-16deg)}
+  body.cmd #dash section.grande{transform:none!important}
   body.cmd #dash section:has(#ag){grid-area:cal}
   body.cmd #dash #stat{grid-area:stat}
   body.cmd #dash section:has(#cr){grid-area:task}
   body.cmd #dash section:has(#po){grid-area:mail}
   body.cmd #dash #core{grid-area:centro;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none;-webkit-backdrop-filter:none;pointer-events:none;align-items:center;justify-content:flex-end;padding:0 0 4px}
   body.cmd #dash section h2{margin:0 0 10px}
-  body.cmd #dash section h2 .lbl{font:600 15px var(--tech);letter-spacing:.08em;text-transform:none;color:#e0f2fe}
-  body.cmd #dash section h2 .lbl::before{margin-right:9px;color:#7dd3fc}
+  body.cmd #dash section h2 .lbl{font:700 16px var(--tech);letter-spacing:.08em;text-transform:none;color:#f0f9ff;text-shadow:0 0 10px rgba(56,189,248,.8)}
+  body.cmd #dash section h2 small{color:#7dd3fc}
+  body.cmd #dash section h2 .lbl::before{margin-right:9px;color:#38bdf8;text-shadow:0 0 8px #38bdf8}
   body.cmd #dash section:has(#ag) h2 .lbl::before{content:'▦'}
   body.cmd #dash section:has(#cr) h2 .lbl::before{content:'☑'}
   body.cmd #dash section:has(#po) h2 .lbl::before{content:'✉'}
@@ -332,7 +341,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
   #cal .cg .h{font-family:var(--mono);font-size:9.5px;color:#7dd3fc;letter-spacing:.1em}
   #cal .cg .x{color:#475569}
   #cal .cg .we{color:#93c5fd}
-  #cal .cg .td{background:rgba(56,189,248,.35);color:#fff;box-shadow:0 0 0 1px #7dd3fc,0 0 12px rgba(56,189,248,.8)}
+  #cal .cg .td{background:rgba(56,189,248,.6);color:#fff;box-shadow:0 0 0 1px #7dd3fc,0 0 12px rgba(56,189,248,.8)}
   /* stato del sistema */
   body.cmd #stat{display:flex!important}
   #stat .rg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 12px}
@@ -347,10 +356,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
   body.cmd #core{display:flex!important}
   #core .tit{text-align:center;pointer-events:none;margin-bottom:18px}
   #core .tit b{display:block;font:700 64px/1 var(--tech);letter-spacing:.32em;padding-left:.32em;color:#f0f9ff;text-shadow:0 0 22px rgba(56,189,248,.9),0 0 50px rgba(56,189,248,.5)}
-  #core .tit small{display:block;margin-top:8px;font-size:17px;color:#bae6fd;letter-spacing:.04em}
-  #vpill{pointer-events:auto;position:relative;width:min(460px,100%);height:62px;border:1px solid rgba(125,211,252,.7);border-radius:32px;background:rgba(8,20,40,.55);box-shadow:0 0 22px rgba(56,189,248,.35);display:flex;align-items:center;justify-content:center;cursor:pointer}
+  #core .tit small{display:block;margin-top:8px;font-size:18px;color:#e0f2fe;text-shadow:0 0 12px rgba(56,189,248,.7);letter-spacing:.04em}
+  #vpill{pointer-events:auto;position:relative;width:min(480px,100%);height:64px;border:1.5px solid #38bdf8;border-radius:34px;background:linear-gradient(90deg,rgba(10,40,92,.6),rgba(29,108,196,.45),rgba(10,40,92,.6));box-shadow:0 0 30px rgba(14,165,233,.6),inset 0 0 18px rgba(56,189,248,.25);display:flex;align-items:center;justify-content:center;cursor:pointer}
   #vpill canvas{position:absolute;inset:6px 22px;width:calc(100% - 44px);height:50px}
-  #vpill .mic{position:relative;z-index:1;width:52px;height:52px;border-radius:50%;border:1px solid #7dd3fc;background:radial-gradient(circle,rgba(56,189,248,.45),rgba(8,20,40,.9));display:grid;place-items:center;font-size:20px;box-shadow:0 0 18px rgba(56,189,248,.8)}
+  #vpill .mic{position:relative;z-index:1;width:54px;height:54px;border-radius:50%;border:1.5px solid #7dd3fc;background:radial-gradient(circle,rgba(56,189,248,.8),rgba(10,40,92,.95));display:grid;place-items:center;font-size:20px;box-shadow:0 0 18px rgba(56,189,248,.8)}
   #core .tag{margin-top:12px;font-family:var(--mono);font-size:11px;letter-spacing:.24em;color:#7dd3fc}
   /* evidenziata e ingrandita */
   body.cmd #dash section.evid{animation:evid 2.4s ease}
@@ -730,7 +739,7 @@ setInterval(()=>{if(!document.body.classList.contains('cmd'))return;const g=id=>
 // onda della barra voce
 (function(){const c=document.getElementById('vwave');if(!c)return;const x2=c.getContext('2d');let t=0;
  function f(){const w=c.clientWidth,h=c.clientHeight;if(w){if(c.width!==w*2){c.width=w*2;c.height=h*2}x2.setTransform(2,0,0,2,0,0);x2.clearRect(0,0,w,h);
-  const lv=window.__fimLv||0,base=.18+lv*1.4,n=64,cx=w/2;t+=.06;x2.fillStyle='#7dd3fc';x2.shadowColor='#38bdf8';x2.shadowBlur=6;
+  const lv=window.__fimLv||0,base=.18+lv*1.4,n=64,cx=w/2;t+=.06;x2.fillStyle='#a5f3fc';x2.shadowColor='#38bdf8';x2.shadowBlur=10;
   for(let i=0;i<n;i++){const xx=i/(n-1)*w;if(Math.abs(xx-cx)<34)continue;const d=1-Math.abs(xx-cx)/(w/2),a=(Math.sin(i*.7+t*3)*.5+.5)*(Math.sin(i*.23-t*2)*.5+.5);const hh=Math.max(2,h*Math.min(.95,base*d*(.35+a)));x2.fillRect(xx-1,h/2-hh/2,2,hh)}}
   requestAnimationFrame(f)}if(!rm)f()})();
 // blocchi della plancia disposti a corona: il lato verso il cervello segue il cerchio

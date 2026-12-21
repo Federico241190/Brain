@@ -16,3 +16,6 @@ create unique index if not exists memorie_rif_unico on public.memorie (proprieta
 
 -- Nessun accesso pubblico: legge e scrive solo il server di Brain con la chiave segreta.
 alter table public.memorie enable row level security;
+
+-- Senza "Grant API access" automatico: il permesso va dato solo al server.
+grant select, insert, update on public.memorie to service_role;

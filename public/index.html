@@ -1025,7 +1025,7 @@ function fondo(){if(!document.body.classList.contains('cmd'))return;const t=tick
  x.restore();x.setLineDash([]);
  // collegamenti dai pannelli all'anello del cervello, con impulsi
  if(tick-fPanT>30){fPanT=tick;fPan=[...document.querySelectorAll('#dash section')].filter(c=>c.id!=='core'&&!c.classList.contains('grande')&&getComputedStyle(c).display!=='none').map(c=>c.getBoundingClientRect())}
- if(!document.body.classList.contains('grande')&&!document.body.classList.contains('avvio'))fPan.forEach((r,i)=>{const sx=r.left+r.width/2<cx?r.right+4:r.left-4,sy=r.top+r.height*.5,a=Math.atan2(sy-CY,sx-cx),ex=cx+Math.cos(a)*R*1.95,ey=CY+Math.sin(a)*R*1.95,mx=(sx+ex)/2;
+ if(!document.body.classList.contains('grande')&&!document.body.classList.contains('avvio')&&!mira)fPan.forEach((r,i)=>{const sx=r.left+r.width/2<cx?r.right+4:r.left-4,sy=r.top+r.height*.5,a=Math.atan2(sy-CY,sx-cx),ex=cx+Math.cos(a)*R*1.95,ey=CY+Math.sin(a)*R*1.95,mx=(sx+ex)/2;
   x.strokeStyle='rgba(103,232,249,.45)';x.lineWidth=1;x.setLineDash([3,5]);x.beginPath();x.moveTo(sx,sy);x.lineTo(mx,sy);x.lineTo(ex,ey);x.stroke();x.setLineDash([]);
   x.fillStyle='#e0faff';x.shadowColor='#22d3ee';x.shadowBlur=10;x.beginPath();x.arc(sx,sy,3,0,7);x.fill();x.beginPath();x.arc(ex,ey,2.5,0,7);x.fill();
   const q=((t*.5+i*.27)%1),L1=Math.abs(mx-sx),L2=Math.hypot(ex-mx,ey-sy),d=q*(L1+L2);let px,py;if(d<L1){px=sx+(mx-sx)*(d/L1);py=sy}else{const k=(d-L1)/L2;px=mx+(ex-mx)*k;py=sy+(ey-sy)*k}

@@ -483,7 +483,7 @@ function dSettore(cx,cy,r1,r2,a0,a1){const P=(r,a)=>[(cx+r*Math.cos(a)).toFixed(
 function righe(el){const o=[];for(const ch of el.children){if(/^(svg|SCRIPT|STYLE)$/i.test(ch.tagName))continue;if(getComputedStyle(ch).display==='none')continue;
  // si scende dentro i contenitori i cui figli sono impilati uno sotto l'altro (elenchi, gruppi di righe)
  const k=[...ch.children].filter(e=>getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>0),rr=k.map(e=>e.getBoundingClientRect());
- const pila=k.length>1&&rr.every((r,i)=>i===0||r.top>=rr[i-1].bottom-2)&&ch.getBoundingClientRect().height>60;
+ const pila=(k.length===1&&!/^(LI|P|H\d|SPAN)$/.test(ch.tagName)&&rr[0].height>60)||k.length>1&&rr.every((r,i)=>i===0||r.top>=rr[i-1].bottom-2)&&ch.getBoundingClientRect().height>60;
  if(pila)o.push(...righe(ch));else o.push(ch)}return o}
 function curva(c){const lato=c.__lato;if(!lato)return;const rs=righe(c);
  for(let giro=0;giro<2;giro++)rs.forEach(r=>{r.dataset.curva=1;const ml=parseFloat(r.style.marginLeft)||0,mr=parseFloat(r.style.marginRight)||0,b=r.getBoundingClientRect();

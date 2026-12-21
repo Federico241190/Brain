@@ -123,6 +123,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
 #ag li.ev.ora{border-left-color:var(--gd);background:rgba(245,182,66,.07)}
 #ag li.ev.pros{border-left-color:var(--cy);background:rgba(34,211,238,.06)}
 #ag li.ev.fatto{opacity:.45}
+#po ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:230px;overflow:auto;scrollbar-width:thin}
+#po li.m{padding:6px 8px;border-left:2px solid var(--line);font-size:12.5px;line-height:1.35}
+#po li.m b{display:flex;justify-content:space-between;gap:8px;font-weight:600;color:var(--hi);font-size:13px}
+#po li.m b small{flex:none;font-family:var(--mono);font-weight:400;font-size:10px;color:var(--mute);letter-spacing:.06em}
+#po li.m span{display:block;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#po li.m.hi{border-left-color:var(--gd)}
 .btn{display:inline-flex;align-items:center;gap:8px;margin-top:10px;min-height:40px;padding:0 16px;border-radius:4px;border:1px solid var(--cy);background:rgba(34,211,238,.12);font:700 13px/1 var(--tech);letter-spacing:.18em;text-transform:uppercase;color:var(--hi)}
 #dashx,.grab{display:none}
 
@@ -298,11 +304,16 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
       <div class="sysrow on" id="s-voce"><span>Voce</span><i></i><em>ON</em></div>
       <div class="sysrow" id="s-mem"><span>Memoria</span><i></i><em>OFF</em></div>
       <div class="sysrow" id="s-agenda"><span>Agenda</span><i></i><em>OFF</em></div>
+      <div class="sysrow" id="s-posta"><span>Posta</span><i></i><em>OFF</em></div>
       <div class="sysrow" id="s-crm"><span>CRM</span><i></i><em>OFF</em></div>
     </section>
     <section class="card glass">
       <h2><span class="lbl">Agenda</span><small id="ag-n">OUTLOOK</small></h2>
       <div id="ag"><div class="empty"><i></i><span>Controllo il calendario…</span></div></div>
+    </section>
+    <section class="card glass">
+      <h2><span class="lbl">Posta</span><small id="po-n">OUTLOOK</small></h2>
+      <div id="po"><div class="empty"><i></i><span>Controllo la posta…</span></div></div>
     </section>
     <section class="card glass">
       <h2><span class="lbl">Ultimi ricordi</span><small id="mem-n"></small></h2>
@@ -578,7 +589,7 @@ $('gform').onsubmit=async e=>{
   const c=$('gcode').value.trim();if(!c)return;
   $('gerr').textContent='Verifico…';
   try{
-    if(await verifica(c)){codice=c;try{localStorage.setItem(KEY,c)}catch(e){}gate.hidden=true;$('gerr').textContent='';caricaRicordi();caricaAgenda()}
+    if(await verifica(c)){codice=c;try{localStorage.setItem(KEY,c)}catch(e){}gate.hidden=true;$('gerr').textContent='';caricaRicordi();caricaAgenda();caricaPosta()}
     else $('gerr').textContent='Codice non valido.';
   }catch(e){$('gerr').textContent='Server non raggiungibile.'}
 };
@@ -612,8 +623,22 @@ async function caricaAgenda(){
 }
 {const q=new URLSearchParams(location.search).get('outlook');if(q){history.replaceState(null,'','/');
   stato.textContent=q==='ok'?'Outlook collegato. Adesso so anche dove devi essere, Capo.':q==='annullato'?'Collegamento a Outlook annullato.':'Collegamento a Outlook non riuscito, riprova.';setTimeout(()=>stato.textContent='',8000)}}
-setInterval(()=>{if(codice&&!document.hidden){caricaAgenda()}},5*60*1000);
-if(!codice)mostraGate();else{caricaRicordi();caricaAgenda()}
+async function caricaPosta(){
+  if(!codice)return;const box=$('po');
+  try{
+    const r=await fetch('/api/posta',{method:'POST',headers:{'x-brain-key':codice}});if(!r.ok)throw 0;const j=await r.json();
+    setSys('s-posta',!!j.collegata);
+    if(!j.collegata){box.innerHTML='<div class="empty"><i></i><span>Posta non collegata.</span></div>';$('po-n').textContent='OUTLOOK';return}
+    $('po-n').textContent=j.totale+' NON LETTE';
+    const v=j.mail||[];
+    if(!v.length){box.innerHTML='<div class="empty"><i></i><span>Casella in ordine. Merito mio, ovviamente.</span></div>';return}
+    const now=oraLoc().slice(0,10);
+    box.innerHTML='<ul>'+v.map(m=>{const t=m.ricevuta.slice(0,10)===now?m.ricevuta.slice(11,16):m.ricevuta.slice(8,10)+'/'+m.ricevuta.slice(5,7);
+      return `<li class="m${m.importante?' hi':''}"><b><span style="color:var(--hi)">${esc(m.da)}</span><small>${t}</small></b><span>${esc(m.oggetto)}</span></li>`}).join('')+'</ul>';
+  }catch(e){setSys('s-posta',false);box.innerHTML='<div class="empty"><i></i><span>Posta non raggiungibile.</span></div>'}
+}
+setInterval(()=>{if(codice&&!document.hidden){caricaAgenda();caricaPosta()}},5*60*1000);
+if(!codice)mostraGate();else{caricaRicordi();caricaAgenda();caricaPosta()}
 
 // --- chiamata ---
 let conv=null,busy=false,t0=0,timer=0,raf=0,lv=0;
@@ -640,7 +665,7 @@ function idle(){conv=null;busy=false;window.__fimTalk=false;window.__fimLv=0;btn
 async function chiudi(){
   if(busy&&!conv)return;
   busy=true;try{await conv?.endSession()}catch(e){}idle();
-  setTimeout(caricaRicordi,2500);setTimeout(caricaRicordi,60000);setTimeout(caricaAgenda,3000);
+  setTimeout(caricaRicordi,2500);setTimeout(caricaRicordi,60000);setTimeout(caricaAgenda,3000);setTimeout(caricaPosta,3000);
 }
 $('hang').onclick=chiudi;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&call.classList.contains('on'))chiudi()});
@@ -652,13 +677,13 @@ btn.onclick=async()=>{
   try{await navigator.mediaDevices.getUserMedia({audio:true})}
   catch(e){idle();stato.textContent='Serve il permesso del microfono: consentilo dalle impostazioni del browser.';return}
   apriCall();
-  let signedUrl,memoria='Nessun ricordo disponibile.',agenda='Calendario non disponibile.',oggi=new Date().toLocaleString('it-IT');
+  let signedUrl,memoria='Nessun ricordo disponibile.',agenda='Calendario non disponibile.',posta='Posta non disponibile.',oggi=new Date().toLocaleString('it-IT');
   try{
     const r=await fetch('/api/sessione',{method:'POST',headers:{'x-brain-key':codice}});
     if(r.status===401){idle();try{localStorage.removeItem(KEY)}catch(e){}codice='';mostraGate('Il codice non è più valido.');return}
     const j=await r.json();
     if(!r.ok||!j.signedUrl)throw new Error(j.errore||'errore');
-    signedUrl=j.signedUrl;if(j.memoria)memoria=j.memoria;if(j.agenda)agenda=j.agenda;if(j.oggi)oggi=j.oggi;
+    signedUrl=j.signedUrl;if(j.memoria)memoria=j.memoria;if(j.agenda)agenda=j.agenda;if(j.posta)posta=j.posta;if(j.oggi)oggi=j.oggi;
   }catch(e){idle();stato.textContent='Non riesco ad aprire la conversazione: '+(e.message||'errore');return}
   let Conversation;
   try{({Conversation}=await import('https://cdn.jsdelivr.net/npm/@elevenlabs/client/+esm'))}
@@ -666,7 +691,7 @@ btn.onclick=async()=>{
   try{
     conv=await Conversation.startSession({
       signedUrl,
-      dynamicVariables:{memoria,oggi,agenda},
+      dynamicVariables:{memoria,oggi,agenda,posta},
       onConnect:()=>{busy=false;fase('ascolta')},
       onDisconnect:()=>{if(call.classList.contains('on')){idle();setTimeout(caricaRicordi,2500);setTimeout(caricaRicordi,60000)}},
       onError:()=>{stato.textContent='La chiamata ha avuto un problema.'},

@@ -9,7 +9,7 @@
 
 import { codiceValido } from "../lib/accesso.js";
 import { dbPronto, leggiMemorie, formattaMemorie } from "../lib/supabase.js";
-import { msPronto, eventi, formattaEventi, giornoLocale } from "../lib/microsoft.js";
+import { msPronto, eventi, formattaEventi, giornoLocale, nonLette, formattaPosta } from "../lib/microsoft.js";
 
 function oggi() {
   return new Date().toLocaleString("it-IT", {
@@ -24,6 +24,16 @@ async function agendaPerChiamata() {
     return formattaEventi(await eventi(giornoLocale(0), giornoLocale(3)));
   } catch (e) {
     return e.scollegato ? "Calendario non collegato." : "Calendario momentaneamente non raggiungibile.";
+  }
+}
+
+async function postaPerChiamata() {
+  if (!msPronto()) return "Posta non collegata.";
+  try {
+    const { totale, mail } = await nonLette(10);
+    return totale ? totale + " mail non lette in arrivo. Le più recenti:\n" + formattaPosta(mail) : "Nessuna mail non letta.";
+  } catch (e) {
+    return e.scollegato ? "Posta non collegata." : "Posta momentaneamente non raggiungibile.";
   }
 }
 
@@ -78,8 +88,8 @@ export default async function handler(req, res) {
       return;
     }
     const dati = await r.json();
-    const [memoria, agenda] = await Promise.all([memoriaPerChiamata(), agendaPerChiamata()]);
-    res.status(200).json({ signedUrl: dati.signed_url, memoria, agenda, oggi: oggi() });
+    const [memoria, agenda, posta] = await Promise.all([memoriaPerChiamata(), agendaPerChiamata(), postaPerChiamata()]);
+    res.status(200).json({ signedUrl: dati.signed_url, memoria, agenda, posta, oggi: oggi() });
   } catch (e) {
     res.status(502).json({ errore: "Collegamento a ElevenLabs non riuscito" });
   }

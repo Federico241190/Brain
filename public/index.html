@@ -129,6 +129,13 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
 #po li.m b small{flex:none;font-family:var(--mono);font-weight:400;font-size:10px;color:var(--mute);letter-spacing:.06em}
 #po li.m span{display:block;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #po li.m.hi{border-left-color:var(--gd)}
+#cr .kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+#cr .kpi div{padding:8px 10px;border:1px solid var(--line);border-radius:4px;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:var(--dim)}
+#cr .kpi b{display:block;margin-top:3px;font:600 20px/1 var(--tech);letter-spacing:.02em;color:var(--hi)}
+#cr ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:200px;overflow:auto;scrollbar-width:thin}
+#cr li{display:grid;grid-template-columns:46px 1fr;gap:8px;padding:5px 8px;border-left:2px solid var(--line);font-size:12.5px;line-height:1.35}
+#cr li small{font-family:var(--mono);font-size:10px;color:var(--mute);letter-spacing:.04em;padding-top:2px}
+#cr li.late{border-left-color:var(--rd)}#cr li.late small{color:var(--rd)}
 .btn{display:inline-flex;align-items:center;gap:8px;margin-top:10px;min-height:40px;padding:0 16px;border-radius:4px;border:1px solid var(--cy);background:rgba(34,211,238,.12);font:700 13px/1 var(--tech);letter-spacing:.18em;text-transform:uppercase;color:var(--hi)}
 #dashx,.grab{display:none}
 
@@ -310,6 +317,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
     <section class="card glass">
       <h2><span class="lbl">Agenda</span><small id="ag-n">OUTLOOK</small></h2>
       <div id="ag"><div class="empty"><i></i><span>Controllo il calendario…</span></div></div>
+    </section>
+    <section class="card glass">
+      <h2><span class="lbl">In sospeso</span><small id="cr-n">HUBSPOT</small></h2>
+      <div id="cr"><div class="empty"><i></i><span>Controllo HubSpot…</span></div></div>
     </section>
     <section class="card glass">
       <h2><span class="lbl">Posta</span><small id="po-n">OUTLOOK</small></h2>
@@ -589,7 +600,7 @@ $('gform').onsubmit=async e=>{
   const c=$('gcode').value.trim();if(!c)return;
   $('gerr').textContent='Verifico…';
   try{
-    if(await verifica(c)){codice=c;try{localStorage.setItem(KEY,c)}catch(e){}gate.hidden=true;$('gerr').textContent='';caricaRicordi();caricaAgenda();caricaPosta()}
+    if(await verifica(c)){codice=c;try{localStorage.setItem(KEY,c)}catch(e){}gate.hidden=true;$('gerr').textContent='';caricaRicordi();caricaAgenda();caricaPosta();caricaCrm()}
     else $('gerr').textContent='Codice non valido.';
   }catch(e){$('gerr').textContent='Server non raggiungibile.'}
 };
@@ -637,8 +648,22 @@ async function caricaPosta(){
       return `<li class="m${m.importante?' hi':''}"><b><span style="color:var(--hi)">${esc(m.da)}</span><small>${t}</small></b><span>${esc(m.oggetto)}</span></li>`}).join('')+'</ul>';
   }catch(e){setSys('s-posta',false);box.innerHTML='<div class="empty"><i></i><span>Posta non raggiungibile.</span></div>'}
 }
-setInterval(()=>{if(codice&&!document.hidden){caricaAgenda();caricaPosta()}},5*60*1000);
-if(!codice)mostraGate();else{caricaRicordi();caricaAgenda();caricaPosta()}
+async function caricaCrm(){
+  if(!codice)return;const box=$('cr');
+  try{
+    const r=await fetch('/api/crm',{method:'POST',headers:{'x-brain-key':codice}});if(!r.ok)throw 0;const j=await r.json();
+    setSys('s-crm',!!j.collegato);
+    if(!j.collegato){box.innerHTML='<div class="empty"><i></i><span>'+(j.errore?'HubSpot non raggiungibile.':'HubSpot non ancora collegato.')+'</span></div>';return}
+    const c=j.compiti||[],t=j.trattative||{};const sc=c.filter(x=>x.scaduto).length;
+    $('cr-n').textContent=c.length+' ATTIVITÀ';
+    let h=`<div class="kpi"><div>TRATTATIVE APERTE<b>${t.totale||0}</b></div><div>VALORE<b>${Math.round((t.valore||0)/1000).toLocaleString('it-IT')}k €</b></div></div>`;
+    if(!c.length)h+='<div class="empty"><i></i><span>Nessuna attività in scadenza. Sospettosamente efficiente.</span></div>';
+    else h+='<ul>'+c.map(x=>`<li class="${x.scaduto?'late':''}"><small>${x.scaduto?'SCAD.':x.scadenza.slice(8,10)+'/'+x.scadenza.slice(5,7)}</small><span>${esc(x.titolo)}</span></li>`).join('')+'</ul>';
+    box.innerHTML=h;
+  }catch(e){setSys('s-crm',false);box.innerHTML='<div class="empty"><i></i><span>HubSpot non raggiungibile.</span></div>'}
+}
+setInterval(()=>{if(codice&&!document.hidden){caricaAgenda();caricaPosta();caricaCrm()}},5*60*1000);
+if(!codice)mostraGate();else{caricaRicordi();caricaAgenda();caricaPosta();caricaCrm()}
 
 // --- chiamata ---
 let conv=null,busy=false,t0=0,timer=0,raf=0,lv=0;
@@ -665,7 +690,7 @@ function idle(){conv=null;busy=false;window.__fimTalk=false;window.__fimLv=0;btn
 async function chiudi(){
   if(busy&&!conv)return;
   busy=true;try{await conv?.endSession()}catch(e){}idle();
-  setTimeout(caricaRicordi,2500);setTimeout(caricaRicordi,60000);setTimeout(caricaAgenda,3000);setTimeout(caricaPosta,3000);
+  setTimeout(caricaRicordi,2500);setTimeout(caricaRicordi,60000);setTimeout(caricaAgenda,3000);setTimeout(caricaPosta,3000);setTimeout(caricaCrm,3000);
 }
 $('hang').onclick=chiudi;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&call.classList.contains('on'))chiudi()});
@@ -677,13 +702,13 @@ btn.onclick=async()=>{
   try{await navigator.mediaDevices.getUserMedia({audio:true})}
   catch(e){idle();stato.textContent='Serve il permesso del microfono: consentilo dalle impostazioni del browser.';return}
   apriCall();
-  let signedUrl,memoria='Nessun ricordo disponibile.',agenda='Calendario non disponibile.',posta='Posta non disponibile.',oggi=new Date().toLocaleString('it-IT');
+  let signedUrl,memoria='Nessun ricordo disponibile.',agenda='Calendario non disponibile.',posta='Posta non disponibile.',crm='CRM non disponibile.',oggi=new Date().toLocaleString('it-IT');
   try{
     const r=await fetch('/api/sessione',{method:'POST',headers:{'x-brain-key':codice}});
     if(r.status===401){idle();try{localStorage.removeItem(KEY)}catch(e){}codice='';mostraGate('Il codice non è più valido.');return}
     const j=await r.json();
     if(!r.ok||!j.signedUrl)throw new Error(j.errore||'errore');
-    signedUrl=j.signedUrl;if(j.memoria)memoria=j.memoria;if(j.agenda)agenda=j.agenda;if(j.posta)posta=j.posta;if(j.oggi)oggi=j.oggi;
+    signedUrl=j.signedUrl;if(j.memoria)memoria=j.memoria;if(j.agenda)agenda=j.agenda;if(j.posta)posta=j.posta;if(j.crm)crm=j.crm;if(j.oggi)oggi=j.oggi;
   }catch(e){idle();stato.textContent='Non riesco ad aprire la conversazione: '+(e.message||'errore');return}
   let Conversation;
   try{({Conversation}=await import('https://cdn.jsdelivr.net/npm/@elevenlabs/client/+esm'))}
@@ -691,7 +716,7 @@ btn.onclick=async()=>{
   try{
     conv=await Conversation.startSession({
       signedUrl,
-      dynamicVariables:{memoria,oggi,agenda,posta},
+      dynamicVariables:{memoria,oggi,agenda,posta,crm},
       onConnect:()=>{busy=false;fase('ascolta')},
       onDisconnect:()=>{if(call.classList.contains('on')){idle();setTimeout(caricaRicordi,2500);setTimeout(caricaRicordi,60000)}},
       onError:()=>{stato.textContent='La chiamata ha avuto un problema.'},

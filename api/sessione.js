@@ -8,6 +8,7 @@
 //   ELEVENLABS_AGENT_ID   id dell'agente (es. agent_8101...)
 
 import { codiceValido } from "../lib/accesso.js";
+import { hsPronto, compiti, trattativeAperte, formattaCompiti, formattaTrattative } from "../lib/hubspot.js";
 import { dbPronto, leggiMemorie, formattaMemorie } from "../lib/supabase.js";
 import { msPronto, eventi, formattaEventi, giornoLocale, nonLette, formattaPosta } from "../lib/microsoft.js";
 
@@ -34,6 +35,16 @@ async function postaPerChiamata() {
     return totale ? totale + " mail non lette in arrivo. Le più recenti:\n" + formattaPosta(mail) : "Nessuna mail non letta.";
   } catch (e) {
     return e.scollegato ? "Posta non collegata." : "Posta momentaneamente non raggiungibile.";
+  }
+}
+
+async function crmPerChiamata() {
+  if (!hsPronto()) return "CRM non collegato.";
+  try {
+    const [c, t] = await Promise.all([compiti(), trattativeAperte()]);
+    return "Attività in scadenza (oggi, domani e scadute):\n" + formattaCompiti(c.slice(0, 15)) + "\n\n" + formattaTrattative(t, 8);
+  } catch (e) {
+    return "CRM momentaneamente non raggiungibile.";
   }
 }
 
@@ -88,8 +99,8 @@ export default async function handler(req, res) {
       return;
     }
     const dati = await r.json();
-    const [memoria, agenda, posta] = await Promise.all([memoriaPerChiamata(), agendaPerChiamata(), postaPerChiamata()]);
-    res.status(200).json({ signedUrl: dati.signed_url, memoria, agenda, posta, oggi: oggi() });
+    const [memoria, agenda, posta, crm] = await Promise.all([memoriaPerChiamata(), agendaPerChiamata(), postaPerChiamata(), crmPerChiamata()]);
+    res.status(200).json({ signedUrl: dati.signed_url, memoria, agenda, posta, crm, oggi: oggi() });
   } catch (e) {
     res.status(502).json({ errore: "Collegamento a ElevenLabs non riuscito" });
   }

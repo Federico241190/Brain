@@ -790,7 +790,7 @@ function cornice(c){const w=c.offsetWidth,h=c.offsetHeight;if(!w||!h)return;cons
  const poly=dest?[[w,k],[w-k,0],...arc,[w-k,h],[w,h-k]]:[[0,k],[k,0],...arc,[k,h],[0,h-k]];
  c.style.clipPath='polygon('+poly.map(p=>p[0].toFixed(1)+'px '+p[1].toFixed(1)+'px').join(',')+')';
  const prof=Math.max(...arc.map(p=>dest?p[0]:w-p[0]));
- if(dest)c.style.paddingLeft=(prof+18)+'px';else c.style.paddingRight=(prof+18)+'px';
+ c.style.setProperty(dest?'padding-left':'padding-right',(prof+18)+'px','important');
  let g=c.querySelector(':scope>svg.cornice');if(!g){g=document.createElementNS('http://www.w3.org/2000/svg','svg');g.setAttribute('class','cornice');g.setAttribute('aria-hidden','true');c.prepend(g)}
  g.setAttribute('viewBox',`0 0 ${w} ${h}`);
  const P=a=>'M'+a.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L'),ins=a=>a.map(([X,Y])=>[Math.min(w-.8,Math.max(.8,X)),Math.min(h-.8,Math.max(.8,Y))]);

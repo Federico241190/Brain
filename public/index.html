@@ -250,7 +250,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
   body.disco #dash .col,body.disco #dash .duo{display:contents}
   body.disco #dash section{position:fixed;display:none!important;margin:0;z-index:2;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;clip-path:none!important;overflow:auto;scrollbar-width:none;opacity:0;transition:opacity .25s}
   body.disco #dash section::before,body.disco #dash section::after,body.disco #dash section>svg.contorno{display:none!important}
-  body.disco #dash section.fuoco{display:flex!important;flex-direction:column}
+  body.disco #dash section.fuoco{display:flex!important;flex-direction:column;justify-content:safe center}
   body.disco #dash section.fuoco.vis{opacity:1}
   body.disco #dash section.fuoco>#ag,body.disco #dash section.fuoco>#po,body.disco #dash section.fuoco>#cr,body.disco #dash section.fuoco>#mem{overflow:visible;flex:none}
 }
@@ -479,9 +479,18 @@ const dSec=()=>DISCO.map(([q,n])=>({c:document.querySelector(q)?.closest('sectio
 function dPeso(p){const g=p<0?Math.exp(-p*p/(2*.3*.3)):Math.exp(-p*p/(2*.8*.8));return {w:1,g}}
 function dSettore(cx,cy,r1,r2,a0,a1){const P=(r,a)=>[(cx+r*Math.cos(a)).toFixed(1),(cy+r*Math.sin(a)).toFixed(1)],L=(a1-a0)>Math.PI?1:0;
  return `M${P(r1,a0)}A${r1} ${r1} 0 ${L} 1 ${P(r1,a1)}L${P(r2,a1)}A${r2} ${r2} 0 ${L} 0 ${P(r2,a0)}Z`}
+// righe della scheda aperta: ognuna parte dall'arco interno e finisce prima di quello esterno
+function righe(el){const o=[];for(const ch of el.children){if(/^(svg|SCRIPT|STYLE)$/i.test(ch.tagName))continue;const cs=getComputedStyle(ch);if(cs.display==='none')continue;
+ const bl=[...ch.children].filter(k=>!/^inline/.test(getComputedStyle(k).display));
+ if(/^(UL|OL)$/.test(ch.tagName)||(cs.display==='block'&&bl.length>1&&ch.getBoundingClientRect().height>90))o.push(...righe(ch));else o.push(ch)}return o}
+function curva(c){const lato=c.__lato;if(!lato)return;const rs=righe(c);
+ for(let giro=0;giro<2;giro++)rs.forEach(r=>{r.dataset.curva=1;const ml=parseFloat(r.style.marginLeft)||0,mr=parseFloat(r.style.marginRight)||0,b=r.getBoundingClientRect();
+  const [i1,o1]=lato(b.top),[i2,o2]=lato(b.bottom),base=b.left-ml,fine=b.right+mr;
+  r.style.marginLeft=Math.max(0,Math.max(i1,i2)-base).toFixed(1)+'px';r.style.marginRight=Math.max(0,fine-Math.min(o1,o2)).toFixed(1)+'px'})}
+function sCurva(){document.querySelectorAll('[data-curva]').forEach(e=>{e.style.marginLeft='';e.style.marginRight='';delete e.dataset.curva})}
 function disco(){
  const sv=document.getElementById('disco');if(!sv)return;
- if(W<1100){document.body.classList.remove('disco');sv.innerHTML='';dSec().forEach(({c})=>c&&c.classList.remove('fuoco','vis'));return false}
+ if(W<1100){document.body.classList.remove('disco');sv.innerHTML='';sCurva();dSec().forEach(({c})=>c&&c.classList.remove('fuoco','vis'));return false}
  document.body.classList.add('disco');
  const n=DISCO.length,cx=W/2,cy=CY,Ri=R*1.92+16,sec=dSec();
  const it=sec.map((x,i)=>{let p=((i-dTh)%n+n)%n;if(p>=n/2)p-=n;return {...x,i,p,...dPeso(p)}}).sort((a,b)=>a.p-b.p);
@@ -515,14 +524,14 @@ function disco(){
  sec.forEach(({c})=>c&&c!==f?.c&&c.classList.remove('fuoco','vis'));
  if(f&&f.c&&f.g>.85){
   const {a0,a1,r2}=f.box,sh=Math.min(Math.abs(Math.sin(a0)),Math.abs(Math.sin(a1)));
-  let best=null;
-  const hMax=Math.min(H-290,2*(cy-132),2*(H-162-cy));
-  for(let h=100;h<=hMax;h+=10){const y=h/2;if(y>r2-10)break;
-   const dR=Math.sqrt(Math.max(0,Ri*Ri-y*y)),dL=sh>0.02?y/Math.tan(Math.min(Math.PI/2-.01,Math.asin(Math.min(1,sh)))):1e9;
-   if(y>=Ri*Math.max(...[Math.abs(Math.sin(a0)),Math.abs(Math.sin(a1))])&&dL>1e8)continue;
-   const xl=cx+Math.max(dR,dL)+14,xr=Math.min(W-24,cx+Math.sqrt(Math.max(0,r2*r2-y*y))-14),w=xr-xl;
-   if(w<260)continue;const sc=Math.min(w,460)*h;if(!best||sc>best.sc)best={sc,x:xl,y:cy-y,w:Math.min(w,460),h}}
-  if(best){const c=f.c;c.classList.add('fuoco');Object.assign(c.style,{left:best.x+'px',top:best.y+'px',width:best.w+'px',height:best.h+'px'});
+  // la scheda occupa tutta l'altezza utile dello spicchio; ogni riga poi si sposta per seguire l'arco
+  const half=Math.max(.05,(a1-a0)/2),tanH=Math.tan(Math.min(Math.PI/2-.01,half));
+  const lato=y=>{const dy=Math.abs(y-cy);return [cx+Math.max(Math.sqrt(Math.max(0,Ri*Ri-dy*dy)),dy/tanH)+18,Math.min(W-24,cx+Math.sqrt(Math.max(0,r2*r2-dy*dy))-18)]};
+  let y0=cy,y1=cy;while(y0>126){const [p,q]=lato(y0-4);if(q-p<220)break;y0-=4}while(y1<H-154){const [p,q]=lato(y1+4);if(q-p<220)break;y1+=4}
+  const L=cx+Ri+18,Rr=lato(cy)[1];
+  {const c=f.c;c.classList.add('fuoco');c.__lato=lato;Object.assign(c.style,{left:L+'px',top:y0+'px',width:(Rr-L)+'px',height:(y1-y0)+'px'});
+   if(!c.__curvaScroll){c.__curvaScroll=1;c.addEventListener('scroll',()=>c.classList.contains('fuoco')&&curva(c),{passive:true})}
+   if(fermo)curva(c);
    if(fermo)requestAnimationFrame(()=>c.classList.add('vis'));else c.classList.remove('vis')}
  }else sec.forEach(({c})=>c&&c.classList.remove('fuoco','vis'));
  return true}

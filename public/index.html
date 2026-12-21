@@ -219,7 +219,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
   .col section.glass::before,.col section.glass::after{z-index:1}
   svg.contorno{position:absolute;left:-1px;top:-1px;pointer-events:none;overflow:visible;z-index:0}
   .duo>section.c-ora,.duo>section:has(.w-meteo),.duo>section:has(#g-mem){flex:1 1 0!important}
-  .duo>section:has(#g-day),.duo>section:has(#s-voce),.duo>section:has(#wave){display:none!important}
   .duo{gap:16px}
   .col>*{flex:var(--g,1) 1 0;min-height:0}
   .col>.duo{min-height:118px}
@@ -252,12 +251,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
   body.disco #dash section::before,body.disco #dash section::after,body.disco #dash section>svg.contorno{display:none!important}
   body.disco #dash section.fuoco{display:flex!important;flex-direction:column;overflow:auto;padding:18px 20px!important;box-sizing:border-box}
   body.disco #dash section.fuoco.vis{opacity:1}
-  body.disco #call{inset:auto;left:24px;top:128px;bottom:156px;width:min(360px,calc(50vw - 330px));min-width:280px;background:rgba(3,14,22,.6);border:1px solid rgba(103,232,249,.75);border-radius:14px;box-shadow:0 0 18px rgba(34,211,238,.35);justify-content:flex-start;gap:14px;padding:46px 18px 18px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-  body.disco #call .ctop{top:14px;left:18px;right:18px}
-  body.disco #call .reactor{width:150px}
-  body.disco #call #log{flex:1;min-height:0;overflow:hidden;width:100%}
-  body.disco #call #log p{font-size:14px;grid-template-columns:36px 1fr}
-  body.disco #call #hang{min-height:44px;font-size:13px;padding:0 20px}
   body.grande #disco,body.grande #c{opacity:.1;transition:opacity .45s}
   #disco,#c{transition:opacity .45s}
   body.disco #dash section.fuoco.grande{background:rgba(3,14,22,.9)!important;border:1px solid rgba(165,243,252,.9)!important;border-radius:18px;box-shadow:0 0 34px rgba(34,211,238,.45)!important;padding:34px 40px!important;z-index:6;transition:left .45s ease,top .45s ease,width .45s ease,height .45s ease}
@@ -304,6 +297,79 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
   .duo{flex-direction:column}
   .duo>section{flex:none;overflow:visible}
 }
+
+/* ===== plancia comandi (schermo grande) ===== */
+#top,#core,#az,#com,#stat,#cal{display:none}
+@media (min-width:1100px){
+  body.cmd #days,body.cmd #brand,body.cmd #disco,body.cmd #dock,body.cmd #top{display:none!important}
+  body.cmd #dash{position:fixed;inset:34px 30px 30px;display:grid;pointer-events:none;gap:22px 40px;grid-template-columns:minmax(300px,370px) 1fr minmax(300px,370px);grid-template-rows:minmax(0,1.3fr) minmax(0,1fr);
+   grid-template-areas:"cal centro task" "stat centro mail";background:none;transform:none;opacity:1;visibility:visible;padding:0;max-height:none;overflow:visible}
+  body.cmd #dash .col,body.cmd #dash .duo{display:contents}
+  body.cmd #dash .grab,body.cmd #dash #dashx{display:none}
+  body.cmd #dash section{position:relative;display:flex!important;flex-direction:column;min-height:0;min-width:0;margin:0;overflow:hidden;padding:16px 18px;pointer-events:auto;
+   border:1px solid rgba(125,211,252,.55)!important;border-radius:14px!important;background:linear-gradient(160deg,rgba(30,64,110,.38),rgba(8,20,40,.55))!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+   box-shadow:0 0 22px rgba(56,189,248,.22),inset 0 1px 0 rgba(186,230,253,.18)!important}
+  body.cmd #dash section::before,body.cmd #dash section::after{display:none}
+  body.cmd #dash section:not(.grande):not(#core):not(#stat):not(:has(#ag)):not(:has(#cr)):not(:has(#po)){display:none!important}
+  body.cmd #dash section:has(#ag){grid-area:cal}
+  body.cmd #dash #stat{grid-area:stat}
+  body.cmd #dash section:has(#cr){grid-area:task}
+  body.cmd #dash section:has(#po){grid-area:mail}
+  body.cmd #dash #core{grid-area:centro;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none;-webkit-backdrop-filter:none;pointer-events:none;align-items:center;justify-content:flex-end;padding:0 0 4px}
+  body.cmd #dash section h2{margin:0 0 10px}
+  body.cmd #dash section h2 .lbl{font:600 15px var(--tech);letter-spacing:.08em;text-transform:none;color:#e0f2fe}
+  body.cmd #dash section h2 .lbl::before{margin-right:9px;color:#7dd3fc}
+  body.cmd #dash section:has(#ag) h2 .lbl::before{content:'▦'}
+  body.cmd #dash section:has(#cr) h2 .lbl::before{content:'☑'}
+  body.cmd #dash section:has(#po) h2 .lbl::before{content:'✉'}
+  body.cmd #dash #stat h2 .lbl::before{content:'∿'}
+  body.cmd #dash section>#ag,body.cmd #dash section>#po,body.cmd #dash section>#cr{flex:1;min-height:0;overflow:auto;scrollbar-width:none;max-height:none}
+  body.cmd #ag ul{max-height:none}
+  body.cmd #cal{display:block;margin-bottom:10px}
+  #cal .ct{display:flex;justify-content:space-between;align-items:center;font:600 13px var(--tech);color:#bae6fd;margin-bottom:6px;letter-spacing:.06em}
+  #cal .cg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:12.5px}
+  #cal .cg span{padding:4px 0;color:#cbd5e1;border-radius:50%}
+  #cal .cg .h{font-family:var(--mono);font-size:9.5px;color:#7dd3fc;letter-spacing:.1em}
+  #cal .cg .x{color:#475569}
+  #cal .cg .we{color:#93c5fd}
+  #cal .cg .td{background:rgba(56,189,248,.35);color:#fff;box-shadow:0 0 0 1px #7dd3fc,0 0 12px rgba(56,189,248,.8)}
+  /* stato del sistema */
+  body.cmd #stat{display:flex!important}
+  #stat .rg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 12px}
+  #stat .rg div{display:flex;flex-direction:column;align-items:center;gap:6px;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:#bae6fd;text-transform:uppercase}
+  #stat svg{width:100%;max-width:74px;aspect-ratio:1;overflow:visible}
+  #stat svg text{font:600 17px var(--tech);fill:#f0f9ff}
+  #stat .ok{margin-top:auto;display:flex;align-items:center;gap:9px;font-size:13px;color:#cbd5e1}
+  #stat .ok i{width:9px;height:9px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399}
+  #stat .ok.ko i{background:#f5b642;box-shadow:0 0 8px #f5b642}
+  #stat .ok small{margin-left:auto;font-family:var(--mono);font-size:10px;color:#64748b}
+  /* centro: titolo e barra voce */
+  body.cmd #core{display:flex!important}
+  #core .tit{text-align:center;pointer-events:none;margin-bottom:18px}
+  #core .tit b{display:block;font:700 64px/1 var(--tech);letter-spacing:.32em;padding-left:.32em;color:#f0f9ff;text-shadow:0 0 22px rgba(56,189,248,.9),0 0 50px rgba(56,189,248,.5)}
+  #core .tit small{display:block;margin-top:8px;font-size:17px;color:#bae6fd;letter-spacing:.04em}
+  #vpill{pointer-events:auto;position:relative;width:min(460px,100%);height:62px;border:1px solid rgba(125,211,252,.7);border-radius:32px;background:rgba(8,20,40,.55);box-shadow:0 0 22px rgba(56,189,248,.35);display:flex;align-items:center;justify-content:center;cursor:pointer}
+  #vpill canvas{position:absolute;inset:6px 22px;width:calc(100% - 44px);height:50px}
+  #vpill .mic{position:relative;z-index:1;width:52px;height:52px;border-radius:50%;border:1px solid #7dd3fc;background:radial-gradient(circle,rgba(56,189,248,.45),rgba(8,20,40,.9));display:grid;place-items:center;font-size:20px;box-shadow:0 0 18px rgba(56,189,248,.8)}
+  #core .tag{margin-top:12px;font-family:var(--mono);font-size:11px;letter-spacing:.24em;color:#7dd3fc}
+  /* evidenziata e ingrandita */
+  body.cmd #dash section.evid{animation:evid 2.4s ease}
+  @keyframes evid{0%,100%{box-shadow:0 0 22px rgba(56,189,248,.22)}20%,60%{box-shadow:0 0 0 2px #bae6fd,0 0 40px rgba(56,189,248,.95)}}
+  body.cmd.grande #c{opacity:.08}
+  body.cmd.grande #core{opacity:0}
+  body.cmd #dash section.grande{position:fixed!important;z-index:6;display:flex!important;background:rgba(6,16,32,.94)!important;box-shadow:0 0 0 1px #bae6fd,0 0 40px rgba(56,189,248,.55)!important;padding:28px 34px!important;overflow:auto}
+  body.cmd #dash section.grande>*:not(.xg){zoom:1.25}
+  body.cmd #dash section.grande>.xg{display:grid;place-items:center;position:absolute;top:12px;right:14px;width:32px;height:32px;border-radius:50%;border:1px solid rgba(125,211,252,.7);background:rgba(6,16,32,.6);color:#bae6fd;font-size:15px;cursor:pointer;z-index:2}
+  body.cmd #dash section.grande>h2{padding-right:40px}
+  /* chiamata: sotto la barra voce, al centro */
+  body.cmd #call{inset:auto;background:rgba(6,16,32,.88);border:1px solid rgba(125,211,252,.7);border-radius:14px;box-shadow:0 0 24px rgba(56,189,248,.45);justify-content:flex-start;gap:6px;padding:34px 16px 12px;backdrop-filter:blur(8px)}
+  body.cmd #call .ctop{top:10px;left:14px;right:14px}
+  body.cmd #call .reactor{display:none}
+  body.cmd #call #cstato{font-size:13px}
+  body.cmd #call #log{flex:1;min-height:0;overflow:hidden;width:100%}
+  body.cmd #call #log p{font-size:13.5px;grid-template-columns:36px 1fr}
+  body.cmd #call #hang{min-height:34px;font-size:12px;padding:0 18px}
+}
 </style>
 </head>
 <body>
@@ -314,6 +380,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
 <div id="days" aria-hidden="true"></div>
 <button id="brand" aria-label="Chi è FIM"><h1>FIM</h1><div id="greet">Tutti i sistemi sono attivi.</div></button>
 
+<header id="top" class="pnl"><div class="tl"><span class="logo">◈</span><div><b>F.I.M.</b><small>COMMAND CENTER</small></div></div>
+<div class="tdt"><small id="t-day"></small><b id="t-time" class="num">--:--:--</b></div>
+<div class="tstat" id="t-st"><i></i><div><small>STATO DEL SISTEMA</small><b id="t-stat">Controllo…</b></div></div>
+<div class="tuser"><div><small>CAPO</small><b style="font-size:14px;letter-spacing:.08em">Federico Negrini</b></div><span class="av">FN</span></div></header>
 <svg id="disco" aria-label="Disco delle schede"></svg>
 <aside id="dash" aria-label="Cruscotto della giornata">
   <div class="grab"></div>
@@ -350,8 +420,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
     </section>
     </div>
     <section style="--g:2.2" class="card glass">
-      <h2><span class="lbl">Agenda</span><small id="ag-n">OUTLOOK</small></h2>
-      <div id="ag"><div class="empty"><i></i><span>Controllo il calendario…</span></div></div>
+      <h2><span class="lbl">Calendario</span><small id="ag-n">OUTLOOK</small></h2>
+      <div id="cal"></div><div id="ag"><div class="empty"><i></i><span>Controllo il calendario…</span></div></div>
     </section>
     <section style="--g:1.6" class="card glass">
       <h2><span class="lbl">Ultimi ricordi</span><small id="mem-n"></small></h2>
@@ -366,8 +436,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
       <div><h3 style="color:#a78bfa">Memoria</h3><p id="g-mem-t">Quello che FIM sa di te.</p></div>
     </section>
     <section style="--g:1" class="card glass wavebox">
-      <h2><span class="lbl">Attività neurale</span><small id="wave-n">IDLE</small></h2>
+      <h2><span class="lbl">FIM · Core vocale</span><small id="wave-n">IDLE</small></h2>
+      <div class="vst"><span data-f="attesa">In attesa</span><span data-f="ascolta">In ascolto</span><span data-f="pensa">Elaboro</span><span data-f="parla">Parlo</span></div>
       <canvas id="wave"></canvas>
+      <p class="vhint">Premi «Parla con FIM» qui sotto per iniziare.</p>
     </section>
     </div>
   </div>
@@ -402,6 +474,24 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
       <div id="po"><div class="empty"><i></i><span>Controllo la posta…</span></div></div>
     </section>
   </div>
+  <section id="core" class="card glass">
+    <div class="tit"><b>FIM</b><small>Il tuo assistente personale</small></div>
+    <div id="vpill" role="button" tabindex="0" aria-label="Parla con FIM"><canvas id="vwave"></canvas><span class="mic">🎙</span></div>
+    <div class="tag">ASCOLTA · PENSA · FA</div>
+  </section>
+  <section id="stat" class="card glass"><h2><span class="lbl">Stato del sistema</span></h2>
+    <div class="rg" id="st-rg"></div>
+    <div class="ok" id="st-ok"><i></i><span id="st-t">Controllo…</span><small>FIM v0.9</small></div>
+  </section>
+  <section id="az" class="card glass"><h2><span class="lbl">Azioni rapide</span></h2>
+    <button class="azb" type="button" data-az="voce"><i>🎙</i>Parla con FIM</button>
+    <button class="azb" type="button" data-az="agenda"><i>▦</i>Apri agenda</button>
+    <button class="azb" type="button" data-az="in_sospeso"><i>◆</i>Cose in sospeso</button>
+    <button class="azb" type="button" data-az="posta"><i>✉</i>Apri posta</button>
+  </section>
+  <section id="com" class="card glass"><h2><span class="lbl">Comandi vocali</span></h2>
+    <ul><li>«Cosa ho domani?»</li><li>«Come siamo messi questo mese?»</li><li>«Ingrandisci la posta»</li><li>«Facciamo il verbale»</li></ul>
+  </section>
 </aside>
 
 <aside id="panel" class="glass" aria-live="polite"><button id="x" aria-label="Chiudi">×</button><div class="lbl" id="pl"></div><h2 id="pt"></h2><div class="k" id="pk"></div><div id="pd"></div></aside>
@@ -572,7 +662,7 @@ function dGira(){cancelAnimationFrame(dAnim);if(document.body.classList.contains
 function dVai(d){dTo=Math.round(dTo)+d;dGira()}
 // porta una scheda a destra (usato dalla voce): il disco fa un giro in più per l'effetto, poi si ferma lì
 const DNOMI={agenda:'#ag',in_sospeso:'#cr',posta:'#po',ricordi:'#mem',meteo:'#m-t',ora:'#clock',giornata:'#g-day',sistemi:'#s-voce',memoria:'#g-mem',neurale:'#wave'};
-function dMostra(nome){const q=DNOMI[nome];if(!q||innerWidth<1100)return false;const i=DISCO.findIndex(d=>d[0]===q);if(i<0)return false;
+function dMostra(nome){if(document.body.classList.contains('cmd'))return cMostra(nome);const q=DNOMI[nome];if(!q||innerWidth<1100)return false;const i=DISCO.findIndex(d=>d[0]===q);if(i<0)return false;
  const n=DISCO.length;let d=((i-dTo)%n+n)%n;if(d>n/2)d-=n;if(Math.abs(d)<.01&&Math.abs(dTh-dTo)<.01)return true;
  dTo=Math.round(dTo)+d;window.__dVel=.075;dGira();setTimeout(()=>window.__dVel=null,2500);return true}
 window.fimMostra=dMostra;
@@ -585,23 +675,67 @@ function dDaFrase(t){t=t.toLowerCase();
 // scheda ingrandita al centro, al posto del cervello
 let dGrandeDopo=false;
 function dGrandeRect(){const T=126,cl=document.getElementById('call'),cr=cl?.classList.contains('on')?cl.getBoundingClientRect().right:0;let L=Math.max(120,W*.12),R=W-L;if(cr>0){L=cr+24;R=W-28}return {left:L,top:T,width:R-L,height:H-T-160}}
-function dIngrandisci(nome){if(innerWidth<1100)return false;if(nome&&DNOMI[nome]){const q=DNOMI[nome],i=DISCO.findIndex(d=>d[0]===q),n=DISCO.length,cur=((Math.round(dTo)%n)+n)%n;
+function dIngrandisci(nome){if(document.body.classList.contains('cmd'))return cIngrandisci(nome||undefined);if(innerWidth<1100)return false;if(nome&&DNOMI[nome]){const q=DNOMI[nome],i=DISCO.findIndex(d=>d[0]===q),n=DISCO.length,cur=((Math.round(dTo)%n)+n)%n;
   if(i!==cur){dGrandeDopo=true;dMostra(nome);return true}}
  dGrandeDopo=false;const c=document.querySelector('#dash section.fuoco');if(!c)return false;
  if(!c.querySelector(':scope>.xg')){const b=document.createElement('button');b.className='xg';b.type='button';b.setAttribute('aria-label','Rimpicciolisci');b.textContent='✕';b.onclick=e=>{e.stopPropagation();dChiudiGrande()};c.prepend(b)}
  document.body.classList.add('grande');c.classList.add('grande','vis');const r=dGrandeRect();Object.assign(c.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});disco();return true}
-function dChiudiGrande(){if(!document.body.classList.contains('grande'))return false;document.body.classList.remove('grande');document.querySelectorAll('#dash section.grande').forEach(c=>c.classList.remove('grande'));disco();return true}
+function dChiudiGrande(){if(document.body.classList.contains('cmd'))return cChiudi();if(!document.body.classList.contains('grande'))return false;document.body.classList.remove('grande');document.querySelectorAll('#dash section.grande').forEach(c=>c.classList.remove('grande'));disco();return true}
 window.fimIngrandisci=dIngrandisci;window.fimChiudi=dChiudiGrande;
-document.addEventListener('dblclick',e=>{const c=e.target.closest?.('#dash section.fuoco');if(!c||innerWidth<1100)return;c.classList.contains('grande')?dChiudiGrande():dIngrandisci()});
+document.addEventListener('dblclick',e=>{if(document.body.classList.contains('cmd'))return;const c=e.target.closest?.('#dash section.fuoco');if(!c||innerWidth<1100)return;c.classList.contains('grande')?dChiudiGrande():dIngrandisci()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('grande')){dChiudiGrande();e.stopImmediatePropagation()}},true);
 window.fimDaFrase=dDaFrase;
-addEventListener('wheel',e=>{if(innerWidth<1100||document.getElementById('call')?.classList.contains('on'))return;
+addEventListener('wheel',e=>{if(document.body.classList.contains('cmd')||innerWidth<1100||document.getElementById('call')?.classList.contains('on'))return;
  const sc=e.target.closest?.('section.fuoco');if(sc&&sc.scrollHeight>sc.clientHeight+2){const fine=e.deltaY>0?sc.scrollTop+sc.clientHeight>=sc.scrollHeight-1:sc.scrollTop<=0;if(!fine){dRot=0;return}}
  dRot+=e.deltaY;if(Math.abs(dRot)>=50){dVai(Math.sign(dRot));dRot=0}},{passive:true});
-addEventListener('keydown',e=>{if(innerWidth<1100||/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))return;if(e.key==='ArrowDown'){dVai(1);e.preventDefault()}if(e.key==='ArrowUp'){dVai(-1);e.preventDefault()}});
+addEventListener('keydown',e=>{if(document.body.classList.contains('cmd')||innerWidth<1100||/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))return;if(e.key==='ArrowDown'){dVai(1);e.preventDefault()}if(e.key==='ArrowUp'){dVai(-1);e.preventDefault()}});
 document.getElementById('disco')?.addEventListener('click',e=>{const g=e.target.closest('.sp');if(!g)return;const n=DISCO.length,i=+g.dataset.i;let d=((i-dTo)%n+n)%n;if(d>n/2)d-=n;dTo=Math.round(dTo)+d;dGira()});
+
+// ---- plancia comandi (schermo grande) ----
+function cmd(){const on=W>=1100,b=document.body,call=document.getElementById('call');
+ if(!on){if(b.classList.contains('cmd')){b.classList.remove('cmd','grande');CXv=0;document.querySelectorAll('#dash section.grande').forEach(c=>{c.classList.remove('grande');['position','left','top','width','height'].forEach(q=>c.style.removeProperty(q))});if(call)['left','top','width','height'].forEach(q=>call.style.removeProperty(q))}return false}
+ b.classList.add('cmd');b.classList.remove('disco');const sv=document.getElementById('disco');if(sv)sv.innerHTML='';
+ document.querySelectorAll('#dash section').forEach(c=>{if(!c.classList.contains('grande'))['position','left','top','width','height','padding','clip-path'].forEach(q=>c.style.removeProperty(q));c.classList.remove('fuoco','vis')});
+ const k=document.getElementById('core').getBoundingClientRect(),pill=document.getElementById('vpill').getBoundingClientRect(),tit=document.querySelector('#core .tit').getBoundingClientRect();
+ const alto=k.top,basso=tit.top-10;CXv=k.left+k.width/2;CY=alto+(basso-alto)/2;R=Math.max(50,Math.min(k.width/2-10,(basso-alto)/2)/1.7);
+ const g=document.querySelector('#dash section.grande');if(g){const L=k.left-10,Tt=k.top;Object.assign(g.style,{left:L+'px',top:Tt+'px',width:(k.width+20)+'px',height:(k.height)+'px'})}
+ if(call){const w=Math.min(460,k.width);Object.assign(call.style,{left:(k.left+k.width/2-w/2)+'px',top:Math.max(k.top,pill.top-250)+'px',width:w+'px',height:'236px'})}
+ return true}
+let cUltima=null;
+function cSez(nome){const q=DNOMI[nome];return q?document.querySelector(q)?.closest('section'):null}
+function cMostra(nome){const c=cSez(nome);if(!c)return false;const vis=getComputedStyle(c).display!=='none';
+ if(!vis||document.body.classList.contains('grande'))return cIngrandisci(c);
+ cUltima=c;c.classList.remove('evid');void c.offsetWidth;c.classList.add('evid');setTimeout(()=>c.classList.remove('evid'),2600);return true}
+function cIngrandisci(x){const c=typeof x==='string'?cSez(x):(x||cUltima||cSez('agenda'));if(!c)return false;
+ document.querySelectorAll('#dash section.grande').forEach(o=>{if(o!==c){o.classList.remove('grande');['position','left','top','width','height'].forEach(q=>o.style.removeProperty(q))}});
+ if(!c.querySelector(':scope>.xg')){const bt=document.createElement('button');bt.className='xg';bt.type='button';bt.setAttribute('aria-label','Rimpicciolisci');bt.textContent='✕';bt.onclick=e=>{e.stopPropagation();cChiudi()};c.prepend(bt)}
+ cUltima=c;c.classList.add('grande');document.body.classList.add('grande');cmd();return true}
+function cChiudi(){if(!document.body.classList.contains('grande'))return false;document.body.classList.remove('grande');document.querySelectorAll('#dash section.grande').forEach(o=>{o.classList.remove('grande');['position','left','top','width','height'].forEach(q=>o.style.removeProperty(q))});return true}
+document.getElementById('vpill')?.addEventListener('click',()=>document.getElementById('live')?.click());
+document.getElementById('vpill')?.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();document.getElementById('live')?.click()}});
+document.addEventListener('dblclick',e=>{if(!document.body.classList.contains('cmd'))return;const c=e.target.closest?.('#dash section');if(!c||c.id==='core')return;c.classList.contains('grande')?cChiudi():cIngrandisci(c)});
+// calendario del mese
+function cCal(){const el=document.getElementById('cal');if(!el)return;const d=new Date(),y=d.getFullYear(),m=d.getMonth(),f=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),pn=new Date(y,m,0).getDate();
+ let h=`<div class="ct"><span>${d.toLocaleDateString('it-IT',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase())}</span></div><div class="cg">`+['L','M','M','G','V','S','D'].map(x=>`<span class="h">${x}</span>`).join('');
+ for(let i=0;i<f;i++)h+=`<span class="x">${pn-f+1+i}</span>`;
+ for(let i=1;i<=n;i++){const w=(f+i-1)%7;h+=`<span class="${i===d.getDate()?'td':w>4?'we':''}">${i}</span>`}
+ const r=(7-(f+n)%7)%7;for(let i=1;i<=r;i++)h+=`<span class="x">${i}</span>`;el.innerHTML=h+'</div>'}
+cCal();setInterval(cCal,60*60*1000);
+// stato del sistema: quattro anelli
+function anello(v,txt,col){const L=2*Math.PI*40,o=L*(1-Math.max(0,Math.min(1,v)));return`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="rgba(125,211,252,.15)" stroke-width="7"/><circle cx="50" cy="50" r="40" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${L.toFixed(1)}" stroke-dashoffset="${o.toFixed(1)}" transform="rotate(-90 50 50)" style="filter:drop-shadow(0 0 5px ${col})"/><text x="50" y="57" text-anchor="middle">${txt}</text></svg>`}
+setInterval(()=>{if(!document.body.classList.contains('cmd'))return;const g=id=>document.getElementById(id),tx=id=>(g(id)?.textContent||'').trim();
+ const sr=[...document.querySelectorAll('.sysrow')],on=sr.filter(r=>r.classList.contains('on')).length,gd=parseInt(tx('g-day-n'))||0,mem=parseInt(tx('g-mem-n'))||0,tp=parseInt(tx('m-t'));
+ g('st-rg').innerHTML=[[gd/100,gd+'%','#38bdf8','Giornata'],[Math.min(1,mem/30),String(mem),'#a78bfa','Memoria'],[on/(sr.length||1),on+'/'+sr.length,'#34d399','Sistemi'],[isNaN(tp)?0:Math.max(0,Math.min(1,(tp+5)/40)),isNaN(tp)?'–':tp+'°','#7dd3fc','Meteo']].map(([v,t,c,l])=>`<div>${anello(v,t,c)}${l}</div>`).join('');
+ g('st-t').textContent=on===sr.length?'Tutti i sistemi operativi':on+' di '+sr.length+' sistemi attivi';g('st-ok').classList.toggle('ko',on!==sr.length)},1500);
+// onda della barra voce
+(function(){const c=document.getElementById('vwave');if(!c)return;const x2=c.getContext('2d');let t=0;
+ function f(){const w=c.clientWidth,h=c.clientHeight;if(w){if(c.width!==w*2){c.width=w*2;c.height=h*2}x2.setTransform(2,0,0,2,0,0);x2.clearRect(0,0,w,h);
+  const lv=window.__fimLv||0,base=.18+lv*1.4,n=64,cx=w/2;t+=.06;x2.fillStyle='#7dd3fc';x2.shadowColor='#38bdf8';x2.shadowBlur=6;
+  for(let i=0;i<n;i++){const xx=i/(n-1)*w;if(Math.abs(xx-cx)<34)continue;const d=1-Math.abs(xx-cx)/(w/2),a=(Math.sin(i*.7+t*3)*.5+.5)*(Math.sin(i*.23-t*2)*.5+.5);const hh=Math.max(2,h*Math.min(.95,base*d*(.35+a)));x2.fillRect(xx-1,h/2-hh/2,2,hh)}}
+  requestAnimationFrame(f)}if(!rm)f()})();
 // blocchi della plancia disposti a corona: il lato verso il cervello segue il cerchio
 function corona(){
+ if(cmd())return;
  if(disco())return;
  const cols=[...document.querySelectorAll('#dash .col')],cards=[...document.querySelectorAll('#dash .col section')];
  if(W<1100){cols.forEach(c=>c.removeAttribute('style'));cards.forEach(c=>{c.style.clipPath='';c.style.paddingLeft='';c.style.paddingRight='';c.querySelector(':scope>svg.contorno')?.remove()});return}
@@ -662,7 +796,7 @@ const pool=N.filter(n=>n.t==='dust'||n.t==='item');
 for(let i=0;i<70;i++){const a=pool[Math.random()*pool.length|0],b=pool[Math.random()*pool.length|0];if(a!==b&&Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)<.6)E.push([a,b,1])}
 let P=[];const spawn=()=>{const e=E[Math.random()*E.length|0];P.push({e,t:0,v:.008+Math.random()*.018,f:Math.random()<.5})};
 let ry=0,rx=-.25,vy=.0022,drag=null,sel=null,focus=null,tick=0;
-const cx0=()=>W/2,cy0=()=>CY;
+let CXv=0;const cx0=()=>CXv||W/2,cy0=()=>CY;
 function proj(n){const cy=Math.cos(ry),sy=Math.sin(ry),cx=Math.cos(rx),sx=Math.sin(rx);let X=n.x*cy-n.z*sy,Z=n.x*sy+n.z*cy,Y=n.y*cx-Z*sx;Z=n.y*sx+Z*cx;const p=2.6/(2.6+Z);n.sx=cx0()+X*R*p;n.sy=cy0()+Y*R*p;n.sp=p;n.sz=Z}
 function lit(n){return !focus||n.t==='core'||n.t==='shell'||n.g===focus}
 function hex(h,a){const v=parseInt(h.slice(1),16);return`rgba(${v>>16},${v>>8&255},${v&255},${a})`}
@@ -893,7 +1027,7 @@ if(!codice)mostraGate();else{caricaRicordi();caricaAgenda();caricaPosta();carica
 
 // --- chiamata ---
 let conv=null,busy=false,t0=0,timer=0,raf=0,lv=0;
-function fase(f){call.classList.remove('think','user');
+function fase(f){call.classList.remove('think','user');if(['ascolta','pensa','parla'].includes(f))document.body.dataset.fase=f;
   if(f==='parla')cst.textContent='FIM parla';
   else if(f==='ascolta'){cst.textContent='In ascolto';call.classList.add('user')}
   else if(f==='pensa'){cst.textContent='Elaboro';call.classList.add('think')}
@@ -911,7 +1045,7 @@ function apriCall(){call.classList.add('on');log.innerHTML='';fase('Collegamento
   $('ctime').textContent='00:00';clearInterval(timer);
   timer=setInterval(()=>{const s=(Date.now()-t0)/1000|0;$('ctime').textContent=String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},1000);
   cancelAnimationFrame(raf);livello()}
-function idle(){conv=null;busy=false;window.__fimTalk=false;window.__fimLv=0;btn.disabled=false;
+function idle(){delete document.body.dataset.fase;conv=null;busy=false;window.__fimTalk=false;window.__fimLv=0;btn.disabled=false;
   call.classList.remove('on');clearInterval(timer);cancelAnimationFrame(raf);call.style.setProperty('--lv',0)}
 async function chiudi(){
   if(busy&&!conv)return;

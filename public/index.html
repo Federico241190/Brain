@@ -250,7 +250,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
   body.disco #dash .col,body.disco #dash .duo{display:contents}
   body.disco #dash section{position:fixed;display:none!important;margin:0;z-index:2;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;overflow:auto;scrollbar-width:none;opacity:0;transition:opacity .25s}
   body.disco #dash section::before,body.disco #dash section::after,body.disco #dash section>svg.contorno{display:none!important}
-  body.disco #dash section.fuoco{display:flex!important;flex-direction:column;justify-content:safe center}
+  body.disco #dash section.fuoco{display:block!important;overflow:hidden}
   body.disco #dash section.fuoco.vis{opacity:1}
   /* righe a raggiera: una riga sola, testo troncato, niente linee verticali */
   body.disco #dash section.fuoco li{border-left:0;border-top:0}
@@ -491,15 +491,18 @@ function righe(el){const o=[];for(const ch of el.children){if(/^(svg|SCRIPT|STYL
  const k=[...ch.children].filter(e=>getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>0),rr=k.map(e=>e.getBoundingClientRect());
  const pila=(k.length===1&&!/^(LI|P|H\d|SPAN)$/.test(ch.tagName)&&rr[0].height>60)||k.length>1&&rr.every((r,i)=>i===0||r.top>=rr[i-1].bottom-2)&&ch.getBoundingClientRect().height>60;
  if(pila)o.push(...righe(ch));else o.push(ch)}return o}
-function curva(c){const lato=c.__lato,P=c.__polar;if(!lato||!P)return;const rs=righe(c);
- rs.forEach(r=>{r.style.transform=''});
- for(let giro=0;giro<2;giro++)rs.forEach(r=>{r.dataset.curva=1;const ml=parseFloat(r.style.marginLeft)||0,mr=parseFloat(r.style.marginRight)||0,b=r.getBoundingClientRect();
-  const [i1]=lato(b.top),[i2]=lato(b.bottom),base=b.left-ml,yc=b.top+b.height/2,ax=Math.max(i1,i2),dA=Math.hypot(ax-P.cx,yc-P.cy);
-  const largo=Math.max(160,P.r2-dA-22),nuovoMl=Math.max(0,ax-base),w0=b.width+ml-nuovoMl+mr;
-  r.style.marginLeft=nuovoMl.toFixed(1)+'px';r.style.marginRight=Math.max(0,w0-largo).toFixed(1)+'px'});
- // ogni riga ruota attorno al suo inizio: segue l'inclinazione del raggio
- rs.forEach(r=>{const b=r.getBoundingClientRect(),yc=b.top+b.height/2,a=Math.atan2(yc-P.cy,b.left-P.cx);r.style.transformOrigin='0 50%';r.style.transform=`rotate(${a.toFixed(4)}rad)`})}
-function sCurva(){document.querySelectorAll('[data-curva]').forEach(e=>{e.style.marginLeft='';e.style.marginRight='';e.style.transform='';delete e.dataset.curva})}
+function curva(c){const P=c.__polar;if(!P)return;const rs=righe(c),Lr=Math.max(160,P.r2-P.Rt-26),GAP=7;
+ // misura naturale: larghezza fissa, nessuna trasformazione
+ rs.forEach(r=>{r.dataset.curva=1;r.style.transform='';r.style.opacity='';r.style.width=Lr+'px';r.style.maxWidth=Lr+'px';r.style.marginLeft='0';r.style.marginRight='0';r.style.boxSizing='border-box'});
+ const m=rs.map(r=>{const b=r.getBoundingClientRect();return {r,x:b.left,y:b.top+b.height/2,h:b.height}});
+ const A=m.reduce((t,o)=>t+(o.h+GAP)/P.Rt,0)-GAP/P.Rt,lim=P.half-.06,extra=Math.max(0,A/2-lim);
+ c.__extra=extra;c.__off=Math.max(-extra,Math.min(extra,c.__off||0));
+ let t=-A/2-c.__off;
+ m.forEach(o=>{const th=t+(o.h/2)/P.Rt;t+=(o.h+GAP)/P.Rt;
+  const ax=P.cx+P.Rt*Math.cos(th),ay=P.cy+P.Rt*Math.sin(th),fuori=Math.abs(th)-lim;
+  o.r.style.transformOrigin='0 50%';o.r.style.transform=`translate(${(ax-o.x).toFixed(1)}px,${(ay-o.y).toFixed(1)}px) rotate(${th.toFixed(4)}rad)`;
+  o.r.style.opacity=fuori>0?Math.max(0,1-fuori/.08).toFixed(2):''})}
+function sCurva(){document.querySelectorAll('[data-curva]').forEach(e=>{['margin-left','margin-right','transform','transform-origin','opacity','width','max-width','box-sizing'].forEach(q=>e.style.removeProperty(q));delete e.dataset.curva})}
 function disco(){
  const sv=document.getElementById('disco');if(!sv)return;
  if(W<1100){document.body.classList.remove('disco');sv.innerHTML='';sCurva();dSec().forEach(({c})=>c&&['left','top','width','height','padding-top','padding-bottom','padding-left','padding-right','clip-path'].forEach(q=>c.style.removeProperty(q)));dSec().forEach(({c})=>c&&c.classList.remove('fuoco','vis'));return false}
@@ -537,21 +540,15 @@ function disco(){
  if(f&&f.c&&f.g>.85){
   const {a0,a1,r2}=f.box,sh=Math.min(Math.abs(Math.sin(a0)),Math.abs(Math.sin(a1)));
   // la scheda occupa tutta l'altezza utile dello spicchio; ogni riga poi si sposta per seguire l'arco
-  // le righe partono da un arco concentrico al cervello (raggio Rt), così sono tutte ordinate lungo la curva
-  const half=Math.max(.05,(a1-a0)/2),c0=f.c;
-  if(!c0.classList.contains('fuoco')){c0.classList.add('fuoco');sCurva()}
-  const hNat=[...c0.children].reduce((t,e)=>t+(e.tagName==='svg'?0:e.getBoundingClientRect().height),0)+24;
-  let h=Math.min(hNat,2*(cy-128),2*(H-154-cy),2*(Ri+60)*Math.sin(half)),Rt,lato;
-  h=Math.max(h,140);for(;;h-=10){Rt=Math.max(Ri+18,(h/2)/Math.sin(half)+10);const dy=h/2,ix=cx+Math.sqrt(Math.max(0,Rt*Rt-dy*dy)),ox=Math.min(W-24,cx+Math.sqrt(Math.max(0,r2*r2-dy*dy))-18);if(ox-ix>=230||h<=140)break}
-  lato=y=>{const dy=Math.min(Math.abs(y-cy),Rt-1);return [cx+Math.sqrt(Rt*Rt-dy*dy),Math.min(W-24,cx+Math.sqrt(Math.max(0,r2*r2-dy*dy))-18)]};
-  const y0=cy-h/2,y1=cy+h/2,L=cx+Math.sqrt(Math.max(0,Rt*Rt-(h/2)*(h/2))),Rr=lato(cy)[1];
-  {const c=f.c;c.classList.add('fuoco');c.__lato=lato;const E=Math.max(h/2,Math.min(r2*Math.sin(half),cy-124,H-152-cy)),T=cy-E,Lb=cx+Ri+2;
-   c.__polar={cx,cy,Rt,r2};
-   Object.assign(c.style,{left:Lb+'px',top:T+'px',width:(Rr+18-Lb)+'px',height:(2*E)+'px',paddingLeft:'0',paddingRight:'0',paddingTop:(E-h/2)+'px',paddingBottom:(E-h/2)+'px'});
-   // ritaglio alla forma dello spicchio
+  // la scheda aperta: le righe si dispongono a raggiera, tutte partono dallo stesso arco e il gruppo è centrato nello spicchio
+  const half=Math.max(.05,(a1-a0)/2);
+  {const c=f.c;if(!c.classList.contains('fuoco')){c.classList.add('fuoco');c.__off=0;sCurva()}
+   const E=Math.min(r2*Math.sin(half),cy-124,H-152-cy),T=cy-E,Lb=cx+Ri+2,Rt=Ri+28;
+   c.__polar={cx,cy,Rt,r2,half,Lb,T};
+   Object.assign(c.style,{left:Lb+'px',top:T+'px',width:(cx+r2-Lb)+'px',height:(2*E)+'px',padding:'0'});
    {const pts=[];for(let k=0;k<=24;k++){const t=-half+2*half*k/24;pts.push([cx+Ri*Math.cos(t)-Lb,cy+Ri*Math.sin(t)-T])}for(let k=24;k>=0;k--){const t=-half+2*half*k/24;pts.push([cx+r2*Math.cos(t)-Lb,cy+r2*Math.sin(t)-T])}
     c.style.setProperty('clip-path','polygon('+pts.map(p=>p[0].toFixed(1)+'px '+p[1].toFixed(1)+'px').join(',')+')','important')}
-   if(!c.__curvaScroll){c.__curvaScroll=1;const ri=()=>c.classList.contains('fuoco')&&innerWidth>=1100&&curva(c);c.addEventListener('scroll',ri,{passive:true});
+   if(!c.__curvaScroll){c.__curvaScroll=1;
     // quando arrivano i dati (agenda, posta…) le righe cambiano: si ricurvano
     new MutationObserver(()=>requestAnimationFrame(()=>c.classList.contains('fuoco')&&innerWidth>=1100&&disco())).observe(c,{childList:true,subtree:true,characterData:true})}
    if(fermo)curva(c);
@@ -561,7 +558,7 @@ function disco(){
 function dGira(){cancelAnimationFrame(dAnim);const passo=()=>{dTh+=(dTo-dTh)*.16;if(Math.abs(dTo-dTh)<.002)dTh=dTo;disco();if(dTh!==dTo)dAnim=requestAnimationFrame(passo)};dAnim=requestAnimationFrame(passo)}
 function dVai(d){dTo=Math.round(dTo)+d;dGira()}
 addEventListener('wheel',e=>{if(innerWidth<1100||document.getElementById('call')?.classList.contains('on'))return;
- const sc=e.target.closest?.('section.fuoco');if(sc&&sc.scrollHeight>sc.clientHeight+2){const fine=e.deltaY>0?sc.scrollTop+sc.clientHeight>=sc.scrollHeight-1:sc.scrollTop<=0;if(!fine)return}
+ const sc=e.target.closest?.('section.fuoco');if(sc&&sc.__extra>0){const o=sc.__off||0,n=Math.max(-sc.__extra,Math.min(sc.__extra,o+e.deltaY/sc.__polar.Rt*.6));if(n!==o){sc.__off=n;curva(sc);dRot=0;return}}
  dRot+=e.deltaY;if(Math.abs(dRot)>=50){dVai(Math.sign(dRot));dRot=0}},{passive:true});
 addEventListener('keydown',e=>{if(innerWidth<1100||/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))return;if(e.key==='ArrowDown'){dVai(1);e.preventDefault()}if(e.key==='ArrowUp'){dVai(-1);e.preventDefault()}});
 document.getElementById('disco')?.addEventListener('click',e=>{const g=e.target.closest('.sp');if(!g)return;const n=DISCO.length,i=+g.dataset.i;let d=((i-dTo)%n+n)%n;if(d>n/2)d-=n;dTo=Math.round(dTo)+d;dGira()});

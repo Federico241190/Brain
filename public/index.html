@@ -214,7 +214,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
 .c-ora .row{justify-content:space-around;gap:10px}
 @media (min-width:1100px){
   #dash{inset:0;pointer-events:none}
-  .col{position:fixed;display:flex;flex-direction:column;gap:12px;pointer-events:none}
+  .col{position:fixed;display:flex;flex-direction:column;gap:16px;pointer-events:none}
+  .col section.glass{border-color:transparent;border-radius:0}
+  .col section.glass::before,.col section.glass::after{z-index:1}
+  svg.contorno{position:absolute;left:-1px;top:-1px;pointer-events:none;overflow:visible;z-index:0}
+  .duo{gap:16px}
   .col>*{flex:var(--g,1) 1 0;min-height:0}
   .col>.duo{min-height:118px}
   .gauge{flex-wrap:wrap}
@@ -238,10 +242,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
   #days{display:none}
   #brand{top:calc(14px + var(--st))}
   #brand h1{font-size:28px}
-  #dash{left:0;right:0;bottom:0;max-height:80vh;flex-direction:column;gap:14px;overflow:auto;padding:18px 14px calc(20px + var(--sb));border-radius:14px 14px 0 0;border:1px solid var(--line);border-bottom:0;background:rgba(3,12,19,.95);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1);z-index:7}
+  #dash{left:0;right:0;bottom:0;max-height:80vh;flex-direction:column;gap:14px;overflow:auto;padding:14px 14px calc(20px + var(--sb));border-radius:14px 14px 0 0;border:1px solid var(--line);border-bottom:0;background:rgba(3,12,19,.95);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1);z-index:7}
   #dash.on{transform:none}
-  .grab{display:block;width:40px;height:4px;margin:-6px auto 0;border-radius:2px;background:var(--mute)}
-  #dashx{display:block;position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:none;font-size:22px;color:var(--dim)}
+  .grab{display:block;width:40px;height:4px;margin:0 auto 22px;border-radius:2px;background:var(--mute)}
+  #dashx{display:block;position:absolute;z-index:3;top:4px;right:6px;width:44px;height:44px;border:0;background:none;font-size:22px;color:var(--dim)}
   .col{gap:14px}
   .row{justify-content:center}
   .wavebox{display:none}
@@ -443,13 +447,13 @@ function size(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c
  const desk=W>=1100;
  const top=desk?122:90,bot=desk?150:210;
  const ah=H-top-bot;
- R=desk?Math.max(70,Math.min(ah/3.85,(W/2-240)/1.92)):Math.max(70,Math.min(W/3.9,ah/3.9));CY=top+ah/2;
+ R=desk?Math.max(70,Math.min(ah/4.5,(W/2-300)/1.92)):Math.max(70,Math.min(W/3.9,ah/3.9));CY=top+ah/2;
  requestAnimationFrame(corona)}
 // blocchi della plancia disposti a corona: il lato verso il cervello segue il cerchio
 function corona(){
  const cols=[...document.querySelectorAll('#dash .col')],cards=[...document.querySelectorAll('#dash .col section')];
- if(W<1100){cols.forEach(c=>c.removeAttribute('style'));cards.forEach(c=>{c.style.clipPath='';c.style.paddingLeft='';c.style.paddingRight=''});return}
- const cx=W/2,cy=CY,Rc=R*1.92,top=122,bot=150,lar=Math.max(280,cx-22-Rc*0.5);
+ if(W<1100){cols.forEach(c=>c.removeAttribute('style'));cards.forEach(c=>{c.style.clipPath='';c.style.paddingLeft='';c.style.paddingRight='';c.querySelector(':scope>svg.contorno')?.remove()});return}
+ const cx=W/2,cy=CY,Rc=R*1.92+20,top=122,bot=150,lar=Math.max(280,cx-22-Rc*0.45);
  cols.forEach(c=>{const sx=c.classList.contains('l');Object.assign(c.style,{top:top+'px',bottom:bot+'px',width:lar+'px',left:sx?'22px':'',right:sx?'':'22px'})});
  cards.forEach(c=>{c.style.clipPath='';c.style.paddingLeft='';c.style.paddingRight=''});
  for(let giro=0;giro<2;giro++)cards.forEach(c=>{
@@ -467,6 +471,15 @@ function corona(){
    pts.push([x,r.height*k/N])}
   const poly=sx?[[0,0],...pts,[0,r.height]]:[[r.width,0],...pts,[r.width,r.height]];
   c.style.clipPath='polygon('+poly.map(p=>p[0].toFixed(1)+'px '+p[1].toFixed(1)+'px').join(',')+')';
+  // contorno completo che segue anche il lato curvo
+  let g=c.querySelector(':scope>svg.contorno');
+  if(!g){g=document.createElementNS('http://www.w3.org/2000/svg','svg');g.setAttribute('class','contorno');g.setAttribute('aria-hidden','true');c.prepend(g)}
+  g.setAttribute('viewBox',`0 0 ${r.width} ${r.height}`);g.setAttribute('width',r.width);g.setAttribute('height',r.height);
+  const ins=(p)=>[Math.min(r.width-.6,Math.max(.6,p[0])),Math.min(r.height-.6,Math.max(.6,p[1]))];
+  const d='M'+poly.map(p=>ins(p).map(v=>v.toFixed(1)).join(' ')).join('L')+'Z';
+  const curvi=pts.filter(p=>sx?p[0]<r.width-1:p[0]>1);
+  const dc=curvi.length>1?'M'+curvi.map(p=>ins(p).map(v=>v.toFixed(1)).join(' ')).join('L'):'';
+  g.innerHTML=`<path d="${d}" fill="none" stroke="rgba(34,211,238,.42)" stroke-width="1"/>`+(dc?`<path d="${dc}" fill="none" stroke="rgba(103,232,249,.75)" stroke-width="1.6" style="filter:drop-shadow(0 0 4px rgba(34,211,238,.9))"/>`:'');
  });
 }
 window.__corona=()=>requestAnimationFrame(corona);

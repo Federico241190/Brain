@@ -473,7 +473,11 @@ function corona(){
   for(let k=0;k<=N;k++){const y=r.top+r.height*k/N,dy=y-cy,d=Math.abs(dy)<Rc?Math.sqrt(Rc*Rc-dy*dy):-1;
    let x;if(sx){x=d<0?r.width:Math.min(r.width,Math.max(0,cx-d-r.left))}else{x=d<0?0:Math.max(0,Math.min(r.width,cx+d-r.left))}
    pts.push([x,r.height*k/N])}
-  const poly=sx?[[0,0],...pts,[0,r.height]]:[[r.width,0],...pts,[r.width,r.height]];
+  // angoli esterni (lato bordo schermo) arrotondati
+  const RA=14,ang=(P,A,B)=>{const u=(Q)=>{const dx=Q[0]-P[0],dy=Q[1]-P[1],l=Math.hypot(dx,dy)||1,k=Math.min(RA,l/2)/l;return [P[0]+dx*k,P[1]+dy*k]};
+   const a=u(A),b=u(B),o=[];for(let t=0;t<=1.0001;t+=1/8){const m=1-t;o.push([m*m*a[0]+2*m*t*P[0]+t*t*b[0],m*m*a[1]+2*m*t*P[1]+t*t*b[1]])}return o};
+  const ex=sx?0:r.width,ct=[ex,0],cb=[ex,r.height];
+  const poly=[...ang(ct,cb,pts[0]),...pts,...ang(cb,pts[pts.length-1],ct)];
   c.style.clipPath='polygon('+poly.map(p=>p[0].toFixed(1)+'px '+p[1].toFixed(1)+'px').join(',')+')';
   // contorno completo che segue anche il lato curvo
   let g=c.querySelector(':scope>svg.contorno');

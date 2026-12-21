@@ -10,9 +10,9 @@
 import { timingSafeEqual } from "node:crypto";
 
 function codiceValido(dato) {
-  const atteso = process.env.BRAIN_ACCESS_CODE || "";
+  const atteso = (process.env.BRAIN_ACCESS_CODE || "").trim();
   if (!atteso || typeof dato !== "string") return false;
-  const a = Buffer.from(dato);
+  const a = Buffer.from(dato.trim());
   const b = Buffer.from(atteso);
   return a.length === b.length && timingSafeEqual(a, b);
 }
@@ -38,8 +38,8 @@ export default async function handler(req, res) {
     return;
   }
 
-  const apiKey = process.env.ELEVENLABS_API_KEY;
-  const agentId = process.env.ELEVENLABS_AGENT_ID;
+  const apiKey = (process.env.ELEVENLABS_API_KEY || "").trim();
+  const agentId = (process.env.ELEVENLABS_AGENT_ID || "").trim();
   if (!apiKey || !agentId) {
     res.status(500).json({ errore: "Configurazione ElevenLabs mancante sul server" });
     return;
@@ -52,7 +52,9 @@ export default async function handler(req, res) {
       { headers: { "xi-api-key": apiKey } }
     );
     if (!r.ok) {
-      res.status(502).json({ errore: "ElevenLabs non risponde (" + r.status + ")" });
+      let det = "";
+      try { const e = await r.json(); det = (e.detail && (e.detail.status || e.detail.message)) || ""; } catch (_) {}
+      res.status(502).json({ errore: "ElevenLabs non risponde (" + r.status + (det ? ": " + det : "") + ")" });
       return;
     }
     const dati = await r.json();

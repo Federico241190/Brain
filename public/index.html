@@ -307,8 +307,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
    background:radial-gradient(ellipse at center,rgba(56,189,248,.55) 0%,rgba(14,165,233,.22) 35%,rgba(2,10,25,0) 70%);box-shadow:0 0 0 1px rgba(125,211,252,.25),inset 0 0 0 40px rgba(56,189,248,.04)}
   body.cmd .fx{opacity:.5}
   body.cmd #days,body.cmd #brand,body.cmd #disco,body.cmd #dock,body.cmd #top{display:none!important}
-  body.cmd #dash{position:fixed;inset:34px 30px 30px;display:grid;pointer-events:none;gap:22px 40px;grid-template-columns:minmax(300px,370px) 1fr minmax(300px,370px);grid-template-rows:minmax(0,1.3fr) minmax(0,1fr);
-   grid-template-areas:"cal centro task" "stat centro mail";background:none;transform:none;opacity:1;visibility:visible;padding:0;max-height:none;overflow:visible}
+  body.cmd #dash{position:fixed;inset:34px 30px 30px;display:grid;pointer-events:none;gap:22px 40px;grid-template-columns:minmax(300px,370px) 1fr minmax(300px,370px);grid-template-rows:minmax(0,1fr) minmax(0,.38fr) minmax(0,1fr);
+   grid-template-areas:"cal centro task" "cal centro mail" "stat centro mail";background:none;transform:none;opacity:1;visibility:visible;padding:0;max-height:none;overflow:visible}
   body.cmd #dash .col,body.cmd #dash .duo{display:contents}
   body.cmd #dash .grab,body.cmd #dash #dashx{display:none}
   body.cmd #dash section{position:relative;display:flex!important;flex-direction:column;min-height:0;min-width:0;margin:0;overflow:hidden;padding:16px 18px;pointer-events:auto;
@@ -346,8 +346,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
   body.cmd #stat{display:flex!important}
   #stat .rg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 12px}
   #stat .rg div{display:flex;flex-direction:column;align-items:center;gap:6px;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:#bae6fd;text-transform:uppercase}
-  #stat svg{width:100%;max-width:74px;aspect-ratio:1;overflow:visible}
-  #stat svg text{font:600 17px var(--tech);fill:#f0f9ff}
+  #stat .rg svg{width:100%;max-width:74px;aspect-ratio:1;overflow:visible}
+  #stat .rg svg text{font:600 17px var(--tech);fill:#f0f9ff}
   #stat .ok{margin-top:auto;display:flex;align-items:center;gap:9px;font-size:13px;color:#cbd5e1}
   #stat .ok i{width:9px;height:9px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399}
   #stat .ok.ko i{background:#f5b642;box-shadow:0 0 8px #f5b642}
@@ -408,6 +408,29 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
   #core .tit b{background:linear-gradient(180deg,#ffffff 0%,#a5f3fc 55%,#38bdf8 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:holo 5s infinite}
   @keyframes holo{0%,92%,100%{opacity:1;transform:none}93%{opacity:.55;transform:translateX(2px) skewX(-8deg)}95%{opacity:1;transform:translateX(-1px)}97%{opacity:.8}}
   #core .tit small{letter-spacing:.3em;text-transform:uppercase;font-size:13px!important;font-family:var(--mono)}
+}
+
+/* ===== pannelli sagomati (schermo grande) ===== */
+@media (min-width:1100px){
+  body.cmd #dash section:not(#core){border:0!important;border-radius:0!important;box-shadow:none!important;padding:46px 26px 22px 22px!important;
+   background-image:repeating-linear-gradient(0deg,rgba(125,211,252,.045) 0 1px,transparent 1px 4px),linear-gradient(160deg,rgba(29,108,196,.30),rgba(8,32,76,.34) 50%,rgba(4,16,40,.42))!important;background-size:auto!important;
+   clip-path:polygon(0 26px,26px 0,100% 0,100% calc(100% - 26px),calc(100% - 26px) 100%,0 100%);animation:galla 7s ease-in-out infinite alternate}
+  body.cmd #dash section:has(#cr),body.cmd #dash section:has(#po){clip-path:polygon(0 0,calc(100% - 26px) 0,100% 26px,100% 100%,26px 100%,0 calc(100% - 26px));padding:46px 22px 22px 26px!important}
+  body.cmd #dash #stat{animation-delay:-2.5s}body.cmd #dash section:has(#cr){animation-delay:-4s}body.cmd #dash section:has(#po){animation-delay:-1.2s}
+  @keyframes galla{from{translate:0 -5px}to{translate:0 6px}}
+  body.cmd #dash section:not(#core)::before{display:none!important}
+  body.cmd #dash section.grande{clip-path:none!important;animation:none!important;translate:none!important}
+  body.cmd #dash section h2{position:absolute;top:0;left:34px;right:auto;height:34px;margin:0!important;padding:0 26px 0 4px!important;border:0!important;display:flex;align-items:center;gap:14px;z-index:4}
+  body.cmd #dash section:has(#cr) h2,body.cmd #dash section:has(#po) h2{left:auto;right:34px;flex-direction:row-reverse;padding:0 4px 0 26px!important}
+  body.cmd #dash section h2 small{font-size:9.5px!important;color:#a5f3fc!important}
+  svg.cornice{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;overflow:visible}
+  svg.cornice .o{fill:none;stroke:#67e8f9;stroke-width:1.6;filter:drop-shadow(0 0 4px #22d3ee)}
+  svg.cornice .f{fill:none;stroke:rgba(103,232,249,.35);stroke-width:1}
+  svg.cornice .tab{fill:rgba(56,189,248,.22);stroke:#a5f3fc;stroke-width:1.4;filter:drop-shadow(0 0 6px #22d3ee)}
+  svg.cornice .acc{stroke:#e0faff;stroke-width:3.2;stroke-linecap:square;filter:drop-shadow(0 0 6px #22d3ee)}
+  svg.cornice .tk{stroke:rgba(165,243,252,.6);stroke-width:1}
+  svg.cornice .seg{fill:#67e8f9;filter:drop-shadow(0 0 4px #22d3ee)}
+  svg.cornice .dot{fill:#e0faff;filter:drop-shadow(0 0 4px #22d3ee)}
 }
 </style>
 </head>
@@ -733,9 +756,9 @@ document.getElementById('disco')?.addEventListener('click',e=>{const g=e.target.
 
 // ---- plancia comandi (schermo grande) ----
 function cmd(){const on=W>=1100,b=document.body,call=document.getElementById('call');
- if(!on){if(b.classList.contains('cmd')){b.classList.remove('cmd','grande');CXv=0;document.querySelectorAll('#dash section.grande').forEach(c=>{c.classList.remove('grande');['position','left','top','width','height'].forEach(q=>c.style.removeProperty(q))});if(call)['left','top','width','height'].forEach(q=>call.style.removeProperty(q))}return false}
+ if(!on){if(b.classList.contains('cmd')){document.querySelectorAll('#dash svg.cornice').forEach(e=>e.remove());b.classList.remove('cmd','grande');CXv=0;document.querySelectorAll('#dash section.grande').forEach(c=>{c.classList.remove('grande');['position','left','top','width','height'].forEach(q=>c.style.removeProperty(q))});if(call)['left','top','width','height'].forEach(q=>call.style.removeProperty(q))}return false}
  if(!b.classList.contains('cmd')){let k=0;document.querySelectorAll('#dash section:not(#core)').forEach(c=>{c.style.animationDelay=(k++*.18)+'s';c.classList.add('boot');setTimeout(()=>c.classList.remove('boot'),2200)})}
- b.classList.add('cmd');b.classList.remove('disco');const sv=document.getElementById('disco');if(sv)sv.innerHTML='';
+ b.classList.add('cmd');b.classList.remove('disco');requestAnimationFrame(cornici);const sv=document.getElementById('disco');if(sv)sv.innerHTML='';
  document.querySelectorAll('#dash section').forEach(c=>{if(!c.classList.contains('grande'))['position','left','top','width','height','padding','clip-path'].forEach(q=>c.style.removeProperty(q));c.classList.remove('fuoco','vis')});
  const k=document.getElementById('core').getBoundingClientRect(),pill=document.getElementById('vpill').getBoundingClientRect(),tit=document.querySelector('#core .tit').getBoundingClientRect();
  const alto=k.top,basso=tit.top-10;CXv=k.left+k.width/2;CY=alto+(basso-alto)/2;R=Math.max(50,Math.min(k.width/2-10,(basso-alto)/2)/1.7);
@@ -751,10 +774,27 @@ function cIngrandisci(x){const c=typeof x==='string'?cSez(x):(x||cUltima||cSez('
  document.querySelectorAll('#dash section.grande').forEach(o=>{if(o!==c){o.classList.remove('grande');['position','left','top','width','height'].forEach(q=>o.style.removeProperty(q))}});
  if(!c.querySelector(':scope>.xg')){const bt=document.createElement('button');bt.className='xg';bt.type='button';bt.setAttribute('aria-label','Rimpicciolisci');bt.textContent='✕';bt.onclick=e=>{e.stopPropagation();cChiudi()};c.prepend(bt)}
  cUltima=c;c.classList.add('grande');document.body.classList.add('grande');cmd();return true}
-function cChiudi(){if(!document.body.classList.contains('grande'))return false;document.body.classList.remove('grande');document.querySelectorAll('#dash section.grande').forEach(o=>{o.classList.remove('grande');['position','left','top','width','height'].forEach(q=>o.style.removeProperty(q))});return true}
+function cChiudi(){if(!document.body.classList.contains('grande'))return false;setTimeout(cornici,60);document.body.classList.remove('grande');document.querySelectorAll('#dash section.grande').forEach(o=>{o.classList.remove('grande');['position','left','top','width','height'].forEach(q=>o.style.removeProperty(q))});return true}
 document.getElementById('vpill')?.addEventListener('click',()=>document.getElementById('live')?.click());
 document.getElementById('vpill')?.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();document.getElementById('live')?.click()}});
 document.addEventListener('dblclick',e=>{if(!document.body.classList.contains('cmd'))return;const c=e.target.closest?.('#dash section');if(!c||c.id==='core')return;c.classList.contains('grande')?cChiudi():cIngrandisci(c)});
+
+// cornici sagomate dei pannelli: angoli tagliati, linguetta del titolo, barra graduata, dettagli
+function cornice(c){const w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;const dx=c.querySelector(':scope>h2')?.getBoundingClientRect(),cr=c.getBoundingClientRect();
+ const dest=c.matches(':has(#cr),:has(#po)'),k=26,tw=dx?Math.min(w-80,dx.width+30):150;
+ let g=c.querySelector(':scope>svg.cornice');if(!g){g=document.createElementNS('http://www.w3.org/2000/svg','svg');g.setAttribute('class','cornice');g.setAttribute('aria-hidden','true');c.prepend(g)}
+ g.setAttribute('viewBox',`0 0 ${w} ${h}`);
+ const m=p=>dest?p.map(([X,Y])=>[w-X,Y]):p,P=a=>'M'+m(a).map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L');
+ const o=P([[.8,k],[k,.8],[w-.8,.8],[w-.8,h-k],[w-k,h-.8],[.8,h-.8]])+'Z';
+ const f=P([[7,k+4],[k+4,7],[w-7,7],[w-7,h-k-3],[w-k-3,h-7],[7,h-7]])+'Z';
+ const tab=P([[k+6,.8],[k+6+tw,.8],[k+tw-6,34],[k+18,34]])+'Z';
+ let tk='';for(let y=50;y<h-50;y+=11){const L=(y/11|0)%5===0?10:5;tk+=P([[w-14,y],[w-14-L,y]])}
+ const acc=P([[w*.55,.8],[w-34,.8]])+P([[.8,h*.62],[.8,h-40]]);
+ let seg='';for(let i=0;i<4;i++){const X=18+i*14;seg+=P([[X,h-14],[X+9,h-14],[X+5,h-9],[X-4,h-9]])+'Z'}
+ const dot=m([[k,.8],[.8,k],[w-k,h-.8],[w-.8,h-k]]).map(([X,Y])=>`<rect class="dot" x="${X-2.5}" y="${Y-2.5}" width="5" height="5"/>`).join('');
+ g.innerHTML=`<path class="f" d="${f}"/><path class="o" d="${o}"/><path class="tab" d="${tab}"/><path class="acc" d="${acc}"/><path class="tk" d="${tk}"/><path class="seg" d="${seg}"/>${dot}`}
+const roC=new ResizeObserver(es=>es.forEach(e=>document.body.classList.contains('cmd')&&!e.target.classList.contains('grande')&&cornice(e.target)));
+function cornici(){document.querySelectorAll('#dash section').forEach(c=>{if(c.id==='core')return;roC.observe(c);if(document.body.classList.contains('cmd')&&!c.classList.contains('grande'))cornice(c);else c.querySelector(':scope>svg.cornice')?.remove()})}
 // calendario del mese
 function cCal(){const el=document.getElementById('cal');if(!el)return;const d=new Date(),y=d.getFullYear(),m=d.getMonth(),f=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),pn=new Date(y,m,0).getDate();
  let h=`<div class="ct"><span>${d.toLocaleDateString('it-IT',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase())}</span></div><div class="cg">`+['L','M','M','G','V','S','D'].map(x=>`<span class="h">${x}</span>`).join('');

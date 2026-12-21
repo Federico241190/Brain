@@ -476,7 +476,7 @@ function size(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c
 const DISCO=[['#ag','Agenda'],['#cr','In sospeso'],['#po','Posta'],['#mem','Ricordi'],['#m-t','Meteo'],['#clock','Ora'],['#g-day','Giornata'],['#s-voce','Sistemi'],['#g-mem','Memoria'],['#wave','Neurale']];
 let dTh=0,dTo=0,dAnim=0,dRot=0;
 const dSec=()=>DISCO.map(([q,n])=>({c:document.querySelector(q)?.closest('section'),n}));
-function dPeso(p){const g=p<0?Math.exp(-p*p/(2*.3*.3)):Math.exp(-p*p/(2*.8*.8));return {w:1+2*g,g}}
+function dPeso(p){const g=p<0?Math.exp(-p*p/(2*.3*.3)):Math.exp(-p*p/(2*.8*.8));return {w:1,g}}
 function dSettore(cx,cy,r1,r2,a0,a1){const P=(r,a)=>[(cx+r*Math.cos(a)).toFixed(1),(cy+r*Math.sin(a)).toFixed(1)],L=(a1-a0)>Math.PI?1:0;
  return `M${P(r1,a0)}A${r1} ${r1} 0 ${L} 1 ${P(r1,a1)}L${P(r2,a1)}A${r2} ${r2} 0 ${L} 0 ${P(r2,a0)}Z`}
 function disco(){
@@ -485,13 +485,19 @@ function disco(){
  document.body.classList.add('disco');
  const n=DISCO.length,cx=W/2,cy=CY,Ri=R*1.92+16,sec=dSec();
  const it=sec.map((x,i)=>{let p=((i-dTh)%n+n)%n;if(p>=n/2)p-=n;return {...x,i,p,...dPeso(p)}}).sort((a,b)=>a.p-b.p);
+ const mx=Math.min(cx-Ri-60,360),lim=Math.min(cy-128,H-154-cy),Sf=2*Math.min(Math.PI/4,Math.asin(Math.min(.95,lim/(Ri+mx))));
+ // larghezza degli spicchi: quello aperto ha l'apertura Sf che sta nello schermo, gli altri si dividono il resto
+ const G=it.reduce((s,x)=>s+x.g,0),kk=Math.max(0,(Sf*n-2*Math.PI)/(2*Math.PI-Sf*G));it.forEach(x=>x.w=1+kk*x.g);
  const Wt=it.reduce((s,x)=>s+x.w,0);let acc=0;it.forEach(x=>{x.s=acc;acc+=x.w});
  const k=it.reduce((b,x)=>Math.abs(x.p)<Math.abs(b.p)?x:b),zero=k.s+(.5-k.p)*k.w;
- const mx=Math.min(cx-Ri-28,H-150-cy+60);
+
  let out='';
  it.forEach(x=>{
-  const c=(Math.PI-((x.s+x.w/2-zero)*2*Math.PI/Wt))%(2*Math.PI),half=x.w*Math.PI/Wt-.012,a0=c-half,a1=c+half;
-  const r2=Ri+30+Math.max(0,mx-30)*x.g*x.g;
+  const c=((x.s+x.w/2-zero)*2*Math.PI/Wt)%(2*Math.PI),half=x.w*Math.PI/Wt-.012,a0=c-half,a1=c+half;
+  let r2=Ri+30+Math.max(0,mx-30)*x.g*x.g;
+  // non deve uscire sopra o sotto: limita il raggio esterno in base alla sua apertura
+  let su=0,giu=0;for(let t=a0;t<=a1;t+=.02){su=Math.max(su,-Math.sin(t));giu=Math.max(giu,Math.sin(t))}
+  if(su>.05)r2=Math.min(r2,(cy-126)/su);if(giu>.05)r2=Math.min(r2,(H-152-cy)/giu);r2=Math.max(r2,Ri+30);
   const on=Math.abs(x.p)<.5;
   let tk='';for(let t=a0+.03;t<a1-.02;t+=.035){const l=Math.round((t-a0)/.035)%5===0?9:5;tk+=`M${(cx+(Ri+4)*Math.cos(t)).toFixed(1)} ${(cy+(Ri+4)*Math.sin(t)).toFixed(1)}L${(cx+(Ri+4+l)*Math.cos(t)).toFixed(1)} ${(cy+(Ri+4+l)*Math.sin(t)).toFixed(1)}`}
   const arc=`M${(cx+Ri*Math.cos(a0)).toFixed(1)} ${(cy+Ri*Math.sin(a0)).toFixed(1)}A${Ri} ${Ri} 0 0 1 ${(cx+Ri*Math.cos(a1)).toFixed(1)} ${(cy+Ri*Math.sin(a1)).toFixed(1)}`;
@@ -500,7 +506,7 @@ function disco(){
   if(x.g<.6){const rm=Ri+(r2-Ri)/2+4,deg=c*180/Math.PI,dd=((deg%360)+360)%360,rot=dd>0&&dd<180?dd-90:dd+90,tx=cx+rm*Math.cos(c),ty=cy+rm*Math.sin(c);
    const extra=x.g>.3&&x.c?(x.c.querySelector('h2 small')?.textContent||''):'';
    lab=`<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" transform="rotate(${rot.toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)})" class="${x.g>.3?'big':''}">${x.n}${extra?' · '+extra:''}</text>`}
-  out+=`<g class="sp${on?' on':''}" data-i="${x.i}"><path class="f" d="${dSettore(cx,cy,Ri,r2,a0,a1)}"/><path class="a" d="${arc}"/><path class="t" d="${tk}"/>${lab}</g>`;
+  out+=`<g class="sp${on?' on':''}" data-i="${x.i}"><path class="f" style="fill-opacity:${(1-.97*Math.min(1,x.g*1.4)).toFixed(2)}" d="${dSettore(cx,cy,Ri,r2,a0,a1)}"/><path class="a" d="${arc}"/><path class="t" d="${tk}"/>${lab}</g>`;
   if(on)x.box={a0,a1,r2};
  });
  sv.innerHTML=`<defs><clipPath id="dclip"><rect x="22" y="120" width="${W-44}" height="${H-268}" rx="14"/></clipPath></defs><g clip-path="url(#dclip)">${out}</g>`;
@@ -508,15 +514,15 @@ function disco(){
  const f=it.find(x=>x.box),fermo=Math.abs(dTh-dTo)<.02;
  sec.forEach(({c})=>c&&c!==f?.c&&c.classList.remove('fuoco','vis'));
  if(f&&f.c&&f.g>.85){
-  const {a0,a1,r2}=f.box,sh=Math.min(Math.abs(Math.sin(a0-Math.PI)),Math.abs(Math.sin(a1-Math.PI)));
+  const {a0,a1,r2}=f.box,sh=Math.min(Math.abs(Math.sin(a0)),Math.abs(Math.sin(a1)));
   let best=null;
   const hMax=Math.min(H-290,2*(cy-132),2*(H-162-cy));
   for(let h=100;h<=hMax;h+=10){const y=h/2;if(y>r2-10)break;
    const dR=Math.sqrt(Math.max(0,Ri*Ri-y*y)),dL=sh>0.02?y/Math.tan(Math.min(Math.PI/2-.01,Math.asin(Math.min(1,sh)))):1e9;
    if(y>=Ri*Math.max(...[Math.abs(Math.sin(a0)),Math.abs(Math.sin(a1))])&&dL>1e8)continue;
-   const xr=cx-Math.max(dR,dL)-14,xl=Math.max(24,cx-Math.sqrt(Math.max(0,r2*r2-y*y))+14),w=xr-xl;
-   if(w<260)continue;const sc=Math.min(w,460)*h;if(!best||sc>best.sc)best={sc,x:xl,y:cy-y,w:Math.min(w,460),h,xr}}
-  if(best){const c=f.c;c.classList.add('fuoco');Object.assign(c.style,{left:(best.xr-best.w)+'px',top:best.y+'px',width:best.w+'px',height:best.h+'px'});
+   const xl=cx+Math.max(dR,dL)+14,xr=Math.min(W-24,cx+Math.sqrt(Math.max(0,r2*r2-y*y))-14),w=xr-xl;
+   if(w<260)continue;const sc=Math.min(w,460)*h;if(!best||sc>best.sc)best={sc,x:xl,y:cy-y,w:Math.min(w,460),h}}
+  if(best){const c=f.c;c.classList.add('fuoco');Object.assign(c.style,{left:best.x+'px',top:best.y+'px',width:best.w+'px',height:best.h+'px'});
    if(fermo)requestAnimationFrame(()=>c.classList.add('vis'));else c.classList.remove('vis')}
  }else sec.forEach(({c})=>c&&c.classList.remove('fuoco','vis'));
  return true}

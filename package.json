@@ -1,0 +1,8 @@
+{
+  "name": "brain",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "FIM: assistente personale con voce, cervello neurale e collegamenti ai dati di lavoro",
+  "engines": { "node": ">=20" }
+}

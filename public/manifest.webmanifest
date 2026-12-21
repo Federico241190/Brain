@@ -1,0 +1,16 @@
+{
+  "name": "FIM",
+  "short_name": "FIM",
+  "description": "Il centro di comando personale di Federico",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#03070d",
+  "theme_color": "#03070d",
+  "lang": "it",
+  "icons": [
+    { "src": "/img/icona-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/img/icona-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/img/icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

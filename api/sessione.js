@@ -1,0 +1,63 @@
+// Apre una conversazione vocale con l'agente ElevenLabs di Brain.
+// La chiave di ElevenLabs resta qui sul server: la pagina riceve solo
+// un indirizzo firmato, valido per una singola conversazione.
+//
+// Variabili d'ambiente (impostate su Vercel, mai nel codice):
+//   BRAIN_ACCESS_CODE     codice di accesso personale
+//   ELEVENLABS_API_KEY    chiave API di ElevenLabs
+//   ELEVENLABS_AGENT_ID   id dell'agente (es. agent_8101...)
+
+import { timingSafeEqual } from "node:crypto";
+
+function codiceValido(dato) {
+  const atteso = process.env.BRAIN_ACCESS_CODE || "";
+  if (!atteso || typeof dato !== "string") return false;
+  const a = Buffer.from(dato);
+  const b = Buffer.from(atteso);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+export default async function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store");
+  if (req.method !== "POST") {
+    res.status(405).json({ errore: "Metodo non consentito" });
+    return;
+  }
+
+  const codice = req.headers["x-brain-key"];
+  if (!codiceValido(codice)) {
+    // piccola attesa contro i tentativi a raffica
+    await new Promise((r) => setTimeout(r, 800));
+    res.status(401).json({ errore: "Codice di accesso non valido" });
+    return;
+  }
+
+  // Solo verifica del codice (schermata di accesso)
+  if (req.query && req.query.verifica === "1") {
+    res.status(200).json({ ok: true });
+    return;
+  }
+
+  const apiKey = process.env.ELEVENLABS_API_KEY;
+  const agentId = process.env.ELEVENLABS_AGENT_ID;
+  if (!apiKey || !agentId) {
+    res.status(500).json({ errore: "Configurazione ElevenLabs mancante sul server" });
+    return;
+  }
+
+  try {
+    const r = await fetch(
+      "https://api.elevenlabs.io/v1/convai/conversation/get-signed-url?agent_id=" +
+        encodeURIComponent(agentId),
+      { headers: { "xi-api-key": apiKey } }
+    );
+    if (!r.ok) {
+      res.status(502).json({ errore: "ElevenLabs non risponde (" + r.status + ")" });
+      return;
+    }
+    const dati = await r.json();
+    res.status(200).json({ signedUrl: dati.signed_url });
+  } catch (e) {
+    res.status(502).json({ errore: "Collegamento a ElevenLabs non riuscito" });
+  }
+}

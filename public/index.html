@@ -532,7 +532,9 @@ function disco(){
   let y0=cy,y1=cy;while(y0>126){const [p,q]=lato(y0-4);if(q-p<220)break;y0-=4}while(y1<H-154){const [p,q]=lato(y1+4);if(q-p<220)break;y1+=4}
   const L=cx+Ri+18,Rr=lato(cy)[1];
   {const c=f.c;c.classList.add('fuoco');c.__lato=lato;Object.assign(c.style,{left:L+'px',top:y0+'px',width:(Rr-L)+'px',height:(y1-y0)+'px'});
-   if(!c.__curvaScroll){c.__curvaScroll=1;c.addEventListener('scroll',()=>c.classList.contains('fuoco')&&curva(c),{passive:true})}
+   if(!c.__curvaScroll){c.__curvaScroll=1;const ri=()=>c.classList.contains('fuoco')&&innerWidth>=1100&&curva(c);c.addEventListener('scroll',ri,{passive:true});
+    // quando arrivano i dati (agenda, posta…) le righe cambiano: si ricurvano
+    new MutationObserver(()=>requestAnimationFrame(ri)).observe(c,{childList:true,subtree:true,characterData:true})}
    if(fermo)curva(c);
    if(fermo)requestAnimationFrame(()=>c.classList.add('vis'));else c.classList.remove('vis')}
  }else sec.forEach(({c})=>c&&c.classList.remove('fuoco','vis'));

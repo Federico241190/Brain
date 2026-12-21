@@ -258,6 +258,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
   body.disco #call #log{flex:1;min-height:0;overflow:hidden;width:100%}
   body.disco #call #log p{font-size:14px;grid-template-columns:36px 1fr}
   body.disco #call #hang{min-height:44px;font-size:13px;padding:0 20px}
+  body.grande #disco,body.grande #c{opacity:.1;transition:opacity .45s}
+  #disco,#c{transition:opacity .45s}
+  body.disco #dash section.fuoco.grande{background:rgba(3,14,22,.9)!important;border:1px solid rgba(165,243,252,.9)!important;border-radius:18px;box-shadow:0 0 34px rgba(34,211,238,.45)!important;padding:34px 40px!important;z-index:6;transition:left .45s ease,top .45s ease,width .45s ease,height .45s ease}
+  body.disco #dash section.fuoco.grande>*:not(.xg){zoom:1.3}
+  body.disco #dash section.fuoco.grande ul,body.disco #dash section.fuoco.grande #ag ul{max-height:none}
+  body.disco #dash section.fuoco.grande>h2{padding-right:40px}
+  .xg{display:none}
+  body.disco #dash section.fuoco.grande>.xg{display:grid;place-items:center;position:absolute;top:12px;right:14px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(103,232,249,.7);background:rgba(3,14,22,.6);color:#a5f3fc;font-size:16px;cursor:pointer}
   #disco path.pann{fill:rgba(3,14,22,.35);stroke:rgba(165,243,252,.9);stroke-width:1.5;filter:drop-shadow(0 0 7px rgba(34,211,238,.8))}
   #disco path.link{stroke:rgba(103,232,249,.8);stroke-width:1.2;stroke-dasharray:4 4}
   #disco circle.nodo{fill:#a5f3fc;filter:drop-shadow(0 0 4px #22d3ee)}
@@ -544,6 +552,7 @@ function disco(){
   const {a0,a1,r2}=f.box,sh=Math.min(Math.abs(Math.sin(a0)),Math.abs(Math.sin(a1)));
   // la scheda occupa tutta l'altezza utile dello spicchio; ogni riga poi si sposta per seguire l'arco
   // la scheda aperta esce come pannello rettangolare a destra del disco, collegato allo spicchio
+  if(f.c.classList.contains('grande')){const r=dGrandeRect();Object.assign(f.c.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});f.c.classList.add('vis');return true}
   {const c=f.c;if(!c.classList.contains('fuoco')){c.classList.add('fuoco');sCurva();c.scrollTop=0}
    const xs=cx+r2+46,wP=Math.min(480,W-xs-28),top=128,bot=H-156;
    c.style.removeProperty('clip-path');
@@ -559,7 +568,7 @@ function disco(){
    if(fermo)requestAnimationFrame(()=>c.classList.add('vis'));else c.classList.remove('vis')}
  }else sec.forEach(({c})=>c&&c.classList.remove('fuoco','vis'));
  return true}
-function dGira(){cancelAnimationFrame(dAnim);const passo=()=>{dTh+=(dTo-dTh)*(window.__dVel||.16);if(Math.abs(dTo-dTh)<.002)dTh=dTo;disco();if(dTh!==dTo)dAnim=requestAnimationFrame(passo)};dAnim=requestAnimationFrame(passo)}
+function dGira(){cancelAnimationFrame(dAnim);if(document.body.classList.contains('grande'))dChiudiGrande();const passo=()=>{dTh+=(dTo-dTh)*(window.__dVel||.16);if(Math.abs(dTo-dTh)<.002)dTh=dTo;disco();if(dTh!==dTo)dAnim=requestAnimationFrame(passo);else if(dGrandeDopo)setTimeout(()=>dIngrandisci(),250)};dAnim=requestAnimationFrame(passo)}
 function dVai(d){dTo=Math.round(dTo)+d;dGira()}
 // porta una scheda a destra (usato dalla voce): il disco fa un giro in più per l'effetto, poi si ferma lì
 const DNOMI={agenda:'#ag',in_sospeso:'#cr',posta:'#po',ricordi:'#mem',meteo:'#m-t',ora:'#clock',giornata:'#g-day',sistemi:'#s-voce',memoria:'#g-mem',neurale:'#wave'};
@@ -569,8 +578,22 @@ function dMostra(nome){const q=DNOMI[nome];if(!q||innerWidth<1100)return false;c
 window.fimMostra=dMostra;
 // parole che fanno girare il disco anche senza lo strumento dell'agente
 function dDaFrase(t){t=t.toLowerCase();
+ if(/rimpiccioli|riduci|chiudi la scheda|torna (al cervello|indietro|normale)/.test(t))return dChiudiGrande();
+ const gr=/ingrandisc|a tutto schermo|nel dettaglio|più grande|piu grande|allarga/.test(t);
  const r=[[/agenda|appuntament|calendario|riunion|impegni/,'agenda'],[/\bmail\b|posta|email|messaggi/,'posta'],[/trattativ|hubspot|in sospeso|task|attivit|numeri|fatturat|venduto|preventiv|team/,'in_sospeso'],[/ricord|promemoria/,'ricordi'],[/meteo|piove|che tempo|temperatura/,'meteo'],[/che ore|che giorno|\bdata\b/,'ora']];
- for(const [re,n] of r)if(re.test(t))return dMostra(n);return false}
+ for(const [re,n] of r)if(re.test(t))return gr?dIngrandisci(n):dMostra(n);return gr?dIngrandisci():false}
+// scheda ingrandita al centro, al posto del cervello
+let dGrandeDopo=false;
+function dGrandeRect(){const T=126,cl=document.getElementById('call'),cr=cl?.classList.contains('on')?cl.getBoundingClientRect().right:0;let L=Math.max(120,W*.12),R=W-L;if(cr>0){L=cr+24;R=W-28}return {left:L,top:T,width:R-L,height:H-T-160}}
+function dIngrandisci(nome){if(innerWidth<1100)return false;if(nome&&DNOMI[nome]){const q=DNOMI[nome],i=DISCO.findIndex(d=>d[0]===q),n=DISCO.length,cur=((Math.round(dTo)%n)+n)%n;
+  if(i!==cur){dGrandeDopo=true;dMostra(nome);return true}}
+ dGrandeDopo=false;const c=document.querySelector('#dash section.fuoco');if(!c)return false;
+ if(!c.querySelector(':scope>.xg')){const b=document.createElement('button');b.className='xg';b.type='button';b.setAttribute('aria-label','Rimpicciolisci');b.textContent='✕';b.onclick=e=>{e.stopPropagation();dChiudiGrande()};c.prepend(b)}
+ document.body.classList.add('grande');c.classList.add('grande','vis');const r=dGrandeRect();Object.assign(c.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});disco();return true}
+function dChiudiGrande(){if(!document.body.classList.contains('grande'))return false;document.body.classList.remove('grande');document.querySelectorAll('#dash section.grande').forEach(c=>c.classList.remove('grande'));disco();return true}
+window.fimIngrandisci=dIngrandisci;window.fimChiudi=dChiudiGrande;
+document.addEventListener('dblclick',e=>{const c=e.target.closest?.('#dash section.fuoco');if(!c||innerWidth<1100)return;c.classList.contains('grande')?dChiudiGrande():dIngrandisci()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('grande')){dChiudiGrande();e.stopImmediatePropagation()}},true);
 window.fimDaFrase=dDaFrase;
 addEventListener('wheel',e=>{if(innerWidth<1100||document.getElementById('call')?.classList.contains('on'))return;
  const sc=e.target.closest?.('section.fuoco');if(sc&&sc.scrollHeight>sc.clientHeight+2){const fine=e.deltaY>0?sc.scrollTop+sc.clientHeight>=sc.scrollHeight-1:sc.scrollTop<=0;if(!fine){dRot=0;return}}
@@ -924,7 +947,7 @@ btn.onclick=async()=>{
       onDisconnect:()=>{if(call.classList.contains('on')){idle();setTimeout(caricaRicordi,2500);setTimeout(caricaRicordi,60000)}},
       onError:()=>{stato.textContent='La chiamata ha avuto un problema.'},
       onModeChange:({mode})=>{const s=mode==='speaking';window.__fimTalk=s;fase(s?'parla':'ascolta')},
-      clientTools:{mostra_scheda:async({scheda})=>{window.fimMostra?.(String(scheda||''));return 'ok'}},
+      clientTools:{mostra_scheda:async({scheda})=>{window.fimMostra?.(String(scheda||''));return 'ok'},ingrandisci_scheda:async({scheda})=>{const n=String(scheda||'');if(n==='chiudi')window.fimChiudi?.();else window.fimIngrandisci?.(n);return 'ok'}},
       onMessage:({message,source})=>{const m=String(message||'').trim();if(!m)return;aggiungi(source==='user'?'u':'f',m);if(source==='user'){fase('pensa');window.fimDaFrase?.(m)}}
     });
     busy=false;

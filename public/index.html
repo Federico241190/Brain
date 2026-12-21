@@ -252,6 +252,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
   body.disco #dash section::before,body.disco #dash section::after,body.disco #dash section>svg.contorno{display:none!important}
   body.disco #dash section.fuoco{display:flex!important;flex-direction:column;overflow:auto;padding:18px 20px!important;box-sizing:border-box}
   body.disco #dash section.fuoco.vis{opacity:1}
+  body.disco #call{inset:auto;left:24px;top:128px;bottom:156px;width:min(360px,calc(50vw - 330px));min-width:280px;background:rgba(3,14,22,.6);border:1px solid rgba(103,232,249,.75);border-radius:14px;box-shadow:0 0 18px rgba(34,211,238,.35);justify-content:flex-start;gap:14px;padding:46px 18px 18px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  body.disco #call .ctop{top:14px;left:18px;right:18px}
+  body.disco #call .reactor{width:150px}
+  body.disco #call #log{flex:1;min-height:0;overflow:hidden;width:100%}
+  body.disco #call #log p{font-size:14px;grid-template-columns:36px 1fr}
+  body.disco #call #hang{min-height:44px;font-size:13px;padding:0 20px}
   #disco path.pann{fill:rgba(3,14,22,.35);stroke:rgba(165,243,252,.9);stroke-width:1.5;filter:drop-shadow(0 0 7px rgba(34,211,238,.8))}
   #disco path.link{stroke:rgba(103,232,249,.8);stroke-width:1.2;stroke-dasharray:4 4}
   #disco circle.nodo{fill:#a5f3fc;filter:drop-shadow(0 0 4px #22d3ee)}
@@ -553,8 +559,19 @@ function disco(){
    if(fermo)requestAnimationFrame(()=>c.classList.add('vis'));else c.classList.remove('vis')}
  }else sec.forEach(({c})=>c&&c.classList.remove('fuoco','vis'));
  return true}
-function dGira(){cancelAnimationFrame(dAnim);const passo=()=>{dTh+=(dTo-dTh)*.16;if(Math.abs(dTo-dTh)<.002)dTh=dTo;disco();if(dTh!==dTo)dAnim=requestAnimationFrame(passo)};dAnim=requestAnimationFrame(passo)}
+function dGira(){cancelAnimationFrame(dAnim);const passo=()=>{dTh+=(dTo-dTh)*(window.__dVel||.16);if(Math.abs(dTo-dTh)<.002)dTh=dTo;disco();if(dTh!==dTo)dAnim=requestAnimationFrame(passo)};dAnim=requestAnimationFrame(passo)}
 function dVai(d){dTo=Math.round(dTo)+d;dGira()}
+// porta una scheda a destra (usato dalla voce): il disco fa un giro in più per l'effetto, poi si ferma lì
+const DNOMI={agenda:'#ag',in_sospeso:'#cr',posta:'#po',ricordi:'#mem',meteo:'#m-t',ora:'#clock',giornata:'#g-day',sistemi:'#s-voce',memoria:'#g-mem',neurale:'#wave'};
+function dMostra(nome){const q=DNOMI[nome];if(!q||innerWidth<1100)return false;const i=DISCO.findIndex(d=>d[0]===q);if(i<0)return false;
+ const n=DISCO.length;let d=((i-dTo)%n+n)%n;if(d>n/2)d-=n;if(Math.abs(d)<.01&&Math.abs(dTh-dTo)<.01)return true;
+ dTo=Math.round(dTo)+d;window.__dVel=.075;dGira();setTimeout(()=>window.__dVel=null,2500);return true}
+window.fimMostra=dMostra;
+// parole che fanno girare il disco anche senza lo strumento dell'agente
+function dDaFrase(t){t=t.toLowerCase();
+ const r=[[/agenda|appuntament|calendario|riunion|impegni/,'agenda'],[/\bmail\b|posta|email|messaggi/,'posta'],[/trattativ|hubspot|in sospeso|task|attivit|numeri|fatturat|venduto|preventiv|team/,'in_sospeso'],[/ricord|promemoria/,'ricordi'],[/meteo|piove|che tempo|temperatura/,'meteo'],[/che ore|che giorno|\bdata\b/,'ora']];
+ for(const [re,n] of r)if(re.test(t))return dMostra(n);return false}
+window.fimDaFrase=dDaFrase;
 addEventListener('wheel',e=>{if(innerWidth<1100||document.getElementById('call')?.classList.contains('on'))return;
  const sc=e.target.closest?.('section.fuoco');if(sc&&sc.scrollHeight>sc.clientHeight+2){const fine=e.deltaY>0?sc.scrollTop+sc.clientHeight>=sc.scrollHeight-1:sc.scrollTop<=0;if(!fine){dRot=0;return}}
  dRot+=e.deltaY;if(Math.abs(dRot)>=50){dVai(Math.sign(dRot));dRot=0}},{passive:true});
@@ -907,7 +924,8 @@ btn.onclick=async()=>{
       onDisconnect:()=>{if(call.classList.contains('on')){idle();setTimeout(caricaRicordi,2500);setTimeout(caricaRicordi,60000)}},
       onError:()=>{stato.textContent='La chiamata ha avuto un problema.'},
       onModeChange:({mode})=>{const s=mode==='speaking';window.__fimTalk=s;fase(s?'parla':'ascolta')},
-      onMessage:({message,source})=>{const m=String(message||'').trim();if(!m)return;aggiungi(source==='user'?'u':'f',m);if(source==='user')fase('pensa')}
+      clientTools:{mostra_scheda:async({scheda})=>{window.fimMostra?.(String(scheda||''));return 'ok'}},
+      onMessage:({message,source})=>{const m=String(message||'').trim();if(!m)return;aggiungi(source==='user'?'u':'f',m);if(source==='user'){fase('pensa');window.fimDaFrase?.(m)}}
     });
     busy=false;
   }catch(e){idle();stato.textContent='Non riesco a collegarmi a FIM.'}

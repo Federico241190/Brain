@@ -542,7 +542,7 @@ function disco(){
   // la scheda occupa tutta l'altezza utile dello spicchio; ogni riga poi si sposta per seguire l'arco
   // la scheda aperta: le righe si dispongono a raggiera, tutte partono dallo stesso arco e il gruppo è centrato nello spicchio
   const half=Math.max(.05,(a1-a0)/2);
-  {const c=f.c;if(!c.classList.contains('fuoco')){c.classList.add('fuoco');c.__off=0;sCurva()}
+  {const c=f.c;if(!c.classList.contains('fuoco')){c.classList.add('fuoco');c.__off=-1e9;sCurva()}
    const E=Math.min(r2*Math.sin(half),cy-124,H-152-cy),T=cy-E,Lb=cx+Ri+2,Rt=Ri+28;
    c.__polar={cx,cy,Rt,r2,half,Lb,T};
    Object.assign(c.style,{left:Lb+'px',top:T+'px',width:(cx+r2-Lb)+'px',height:(2*E)+'px',padding:'0'});

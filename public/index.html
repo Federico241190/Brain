@@ -517,12 +517,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
 
 /* ===== schede proiettate come ologramma ===== */
 @media (min-width:1100px){
-  body.cmd.cine.grande #c{opacity:.32;filter:blur(2.5px) saturate(1.4)}
+  body.cmd.cine.grande #c{opacity:.4;filter:blur(2px) saturate(1.4)}
   body.cmd.cine.grande #core{opacity:0}
   body.cmd.cine #dash section.grande{background:radial-gradient(ellipse 80% 75% at 50% 45%,rgba(4,26,54,.9),rgba(2,12,30,.72) 65%,rgba(2,12,30,.15))!important;box-shadow:none!important;border:0!important;-webkit-mask-image:none!important;mask-image:none!important;opacity:1!important;filter:none!important;padding:44px 52px!important;animation:holoin .8s cubic-bezier(.2,.8,.2,1) both!important}
   body.cmd.cine #dash section.grande.esce{animation:holovia .45s ease forwards!important}
   body.cmd.cine #dash section.grande::before{left:0!important;right:auto!important;top:10%!important;bottom:10%!important}
-  body.cmd.cine #dash section.grande::after{display:none!important}
+  body.cmd.cine #dash section.grande::after{display:block!important;content:'';position:absolute;inset:0;border-radius:0;pointer-events:none;animation:none!important;opacity:1!important;background:linear-gradient(#a5f3fc,#a5f3fc) left top/34px 2px no-repeat,linear-gradient(#a5f3fc,#a5f3fc) left top/2px 34px no-repeat,linear-gradient(#a5f3fc,#a5f3fc) right top/34px 2px no-repeat,linear-gradient(#a5f3fc,#a5f3fc) right top/2px 34px no-repeat,linear-gradient(#a5f3fc,#a5f3fc) left bottom/34px 2px no-repeat,linear-gradient(#a5f3fc,#a5f3fc) left bottom/2px 34px no-repeat,linear-gradient(#a5f3fc,#a5f3fc) right bottom/34px 2px no-repeat,linear-gradient(#a5f3fc,#a5f3fc) right bottom/2px 34px no-repeat!important;filter:drop-shadow(0 0 6px #22d3ee)}
   body.cmd.cine #dash section.grande h2{border-image:linear-gradient(90deg,#67e8f9,rgba(103,232,249,0)) 1!important;flex-direction:row!important;text-align:left}
   body.cmd.cine #dash section.grande h2 .lbl{font-size:13px!important}
   body.cmd.cine #dash section.grande h2{padding-right:46px!important}

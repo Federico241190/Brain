@@ -8,6 +8,23 @@
 //   ELEVENLABS_AGENT_ID   id dell'agente (es. agent_8101...)
 
 import { timingSafeEqual } from "node:crypto";
+import { dbPronto, leggiMemorie, formattaMemorie } from "../lib/supabase.js";
+
+function oggi() {
+  return new Date().toLocaleString("it-IT", {
+    weekday: "long", day: "numeric", month: "long", year: "numeric",
+    hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome",
+  });
+}
+
+async function memoriaPerChiamata() {
+  if (!dbPronto()) return "Memoria non ancora collegata.";
+  try {
+    return formattaMemorie(await leggiMemorie(60));
+  } catch (e) {
+    return "Memoria momentaneamente non raggiungibile.";
+  }
+}
 
 function codiceValido(dato) {
   const atteso = (process.env.BRAIN_ACCESS_CODE || "").trim();
@@ -58,7 +75,8 @@ export default async function handler(req, res) {
       return;
     }
     const dati = await r.json();
-    res.status(200).json({ signedUrl: dati.signed_url });
+    const memoria = await memoriaPerChiamata();
+    res.status(200).json({ signedUrl: dati.signed_url, memoria, oggi: oggi() });
   } catch (e) {
     res.status(502).json({ errore: "Collegamento a ElevenLabs non riuscito" });
   }

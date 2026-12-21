@@ -30,12 +30,24 @@ vercel.json        impostazioni di pubblicazione e intestazioni di sicurezza
 3. Fai **Redeploy** e apri l'indirizzo che Vercel ti dà.
 4. Quando tutto funziona, su ElevenLabs attiva l'autenticazione dell'agente (Agent → Security → Enable authentication). Così il link pubblico smette di funzionare e l'agente risponde solo passando da Brain.
 
+## Memoria (v0.2)
+
+- Tabella `memorie` su Supabase: da creare una volta con `sql/001_memoria.sql` nello SQL Editor.
+- All'apertura della chiamata `api/sessione.js` legge gli ultimi ricordi e li passa all'agente (variabili `memoria` e `oggi`).
+- Durante la chiamata l'agente usa lo strumento `memoria` (`api/memoria.js`) per salvare, cercare o dimenticare un ricordo.
+- A fine chiamata ElevenLabs manda il riassunto a `api/fine-chiamata.js`, che lo salva come ricordo.
+
+Variabili d'ambiente aggiuntive su Vercel:
+- `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`
+- `BRAIN_TOOL_SECRET` (uguale al segreto dello strumento su ElevenLabs)
+- `ELEVENLABS_WEBHOOK_SECRET` (dato da ElevenLabs quando si crea il webhook)
+
 ## Sull'iPhone
 
 Apri l'indirizzo in Safari → Condividi → **Aggiungi alla schermata Home**.
 
 ## Prossimi passi
 
-- Fase 2: database Supabase (memoria, task, storico) e login vero al posto del codice.
+- Login vero al posto del codice.
 - Collegamenti a Microsoft 365 (calendario e posta) e HubSpot, e briefing del giorno passato all'agente vocale.
 - Dati personali e carattere separati dal codice, così il software potrà servire anche altri clienti.

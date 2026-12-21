@@ -223,13 +223,13 @@ btn.onclick=async()=>{
   busy=true;btn.textContent='… collegamento';stato.textContent='';
   try{await navigator.mediaDevices.getUserMedia({audio:true})}
   catch(e){idle();stato.textContent='Serve il permesso del microfono: consentilo dalle impostazioni del browser.';return}
-  let signedUrl;
+  let signedUrl,memoria='Nessun ricordo disponibile.',oggi=new Date().toLocaleString('it-IT');
   try{
     const r=await fetch('/api/sessione',{method:'POST',headers:{'x-brain-key':codice}});
     if(r.status===401){idle();try{localStorage.removeItem(KEY)}catch(e){}codice='';mostraGate('Il codice non è più valido.');return}
     const j=await r.json();
     if(!r.ok||!j.signedUrl)throw new Error(j.errore||'errore');
-    signedUrl=j.signedUrl;
+    signedUrl=j.signedUrl;if(j.memoria)memoria=j.memoria;if(j.oggi)oggi=j.oggi;
   }catch(e){idle();stato.textContent='Non riesco ad aprire la conversazione: '+(e.message||'errore');return}
   let Conversation;
   try{({Conversation}=await import('https://cdn.jsdelivr.net/npm/@elevenlabs/client/+esm'))}
@@ -237,6 +237,7 @@ btn.onclick=async()=>{
   try{
     conv=await Conversation.startSession({
       signedUrl,
+      dynamicVariables:{memoria,oggi},
       onConnect:()=>{busy=false;btn.classList.add('on');btn.textContent='■ Chiudi la chiamata'},
       onDisconnect:()=>{idle()},
       onError:()=>{stato.textContent='La chiamata ha avuto un problema.'},

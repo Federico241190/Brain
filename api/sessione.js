@@ -7,7 +7,7 @@
 //   ELEVENLABS_API_KEY    chiave API di ElevenLabs
 //   ELEVENLABS_AGENT_ID   id dell'agente (es. agent_8101...)
 
-import { timingSafeEqual } from "node:crypto";
+import { codiceValido } from "../lib/accesso.js";
 import { dbPronto, leggiMemorie, formattaMemorie } from "../lib/supabase.js";
 
 function oggi() {
@@ -26,13 +26,6 @@ async function memoriaPerChiamata() {
   }
 }
 
-function codiceValido(dato) {
-  const atteso = (process.env.BRAIN_ACCESS_CODE || "").trim();
-  if (!atteso || typeof dato !== "string") return false;
-  const a = Buffer.from(dato.trim());
-  const b = Buffer.from(atteso);
-  return a.length === b.length && timingSafeEqual(a, b);
-}
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");

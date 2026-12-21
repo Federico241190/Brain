@@ -9,12 +9,22 @@
 
 import { codiceValido } from "../lib/accesso.js";
 import { dbPronto, leggiMemorie, formattaMemorie } from "../lib/supabase.js";
+import { msPronto, eventi, formattaEventi, giornoLocale } from "../lib/microsoft.js";
 
 function oggi() {
   return new Date().toLocaleString("it-IT", {
     weekday: "long", day: "numeric", month: "long", year: "numeric",
     hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome",
   });
+}
+
+async function agendaPerChiamata() {
+  if (!msPronto()) return "Calendario non collegato.";
+  try {
+    return formattaEventi(await eventi(giornoLocale(0), giornoLocale(3)));
+  } catch (e) {
+    return e.scollegato ? "Calendario non collegato." : "Calendario momentaneamente non raggiungibile.";
+  }
 }
 
 async function memoriaPerChiamata() {
@@ -68,8 +78,8 @@ export default async function handler(req, res) {
       return;
     }
     const dati = await r.json();
-    const memoria = await memoriaPerChiamata();
-    res.status(200).json({ signedUrl: dati.signed_url, memoria, oggi: oggi() });
+    const [memoria, agenda] = await Promise.all([memoriaPerChiamata(), agendaPerChiamata()]);
+    res.status(200).json({ signedUrl: dati.signed_url, memoria, agenda, oggi: oggi() });
   } catch (e) {
     res.status(502).json({ errore: "Collegamento a ElevenLabs non riuscito" });
   }

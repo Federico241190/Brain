@@ -113,6 +113,17 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
 #mem .d{font-family:var(--mono);font-size:10px;color:var(--mute);letter-spacing:.08em}
 .t-fatto{color:var(--cy)}.t-preferenza{color:#a78bfa}.t-decisione{color:var(--ok)}.t-promemoria{color:var(--gd)}.t-riassunto{color:var(--dim)}
 #wave{display:block;width:100%;height:54px}
+#ag ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;max-height:260px;overflow:auto;scrollbar-width:thin}
+#ag .gg{margin:8px 0 4px;font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--cy);text-transform:uppercase}
+#ag .gg:first-child{margin-top:0}
+#ag li.ev{display:grid;grid-template-columns:52px 1fr;gap:10px;padding:6px 8px;border-left:2px solid var(--line);font-size:13px;line-height:1.35}
+#ag li.ev .h{font:600 14px/1.2 var(--tech);color:var(--hi);font-variant-numeric:tabular-nums}
+#ag li.ev .h small{display:block;font-family:var(--mono);font-size:9.5px;font-weight:400;color:var(--mute);letter-spacing:.06em}
+#ag li.ev .l{display:block;font-size:11.5px;color:var(--dim)}
+#ag li.ev.ora{border-left-color:var(--gd);background:rgba(245,182,66,.07)}
+#ag li.ev.pros{border-left-color:var(--cy);background:rgba(34,211,238,.06)}
+#ag li.ev.fatto{opacity:.45}
+.btn{display:inline-flex;align-items:center;gap:8px;margin-top:10px;min-height:40px;padding:0 16px;border-radius:4px;border:1px solid var(--cy);background:rgba(34,211,238,.12);font:700 13px/1 var(--tech);letter-spacing:.18em;text-transform:uppercase;color:var(--hi)}
 #dashx,.grab{display:none}
 
 /* ---- dettaglio ---- */
@@ -290,8 +301,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
       <div class="sysrow" id="s-crm"><span>CRM</span><i></i><em>OFF</em></div>
     </section>
     <section class="card glass">
-      <h2><span class="lbl">Agenda e sospesi</span><small>OUTLOOK · HUBSPOT</small></h2>
-      <div class="empty"><i></i><span>Non ancora collegati. Appuntamenti e cose in sospeso arriveranno qui.</span></div>
+      <h2><span class="lbl">Agenda</span><small id="ag-n">OUTLOOK</small></h2>
+      <div id="ag"><div class="empty"><i></i><span>Controllo il calendario…</span></div></div>
     </section>
     <section class="card glass">
       <h2><span class="lbl">Ultimi ricordi</span><small id="mem-n"></small></h2>
@@ -567,11 +578,42 @@ $('gform').onsubmit=async e=>{
   const c=$('gcode').value.trim();if(!c)return;
   $('gerr').textContent='Verifico…';
   try{
-    if(await verifica(c)){codice=c;try{localStorage.setItem(KEY,c)}catch(e){}gate.hidden=true;$('gerr').textContent='';caricaRicordi()}
+    if(await verifica(c)){codice=c;try{localStorage.setItem(KEY,c)}catch(e){}gate.hidden=true;$('gerr').textContent='';caricaRicordi();caricaAgenda()}
     else $('gerr').textContent='Codice non valido.';
   }catch(e){$('gerr').textContent='Server non raggiungibile.'}
 };
-if(!codice)mostraGate();else caricaRicordi();
+// --- agenda (Outlook) ---
+const oraLoc=()=>{const p=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date());return p.replace(' ','T')};
+function setSys(id,on){const e=$(id);if(!e)return;e.classList.toggle('on',on);e.querySelector('em').textContent=on?'ON':'OFF'}
+async function collegaOutlook(){
+  stato.textContent='Apro l\'accesso Microsoft…';
+  try{const r=await fetch('/api/microsoft/inizio',{method:'POST',headers:{'x-brain-key':codice}});const j=await r.json();
+    if(!r.ok||!j.url)throw new Error(j.errore||'errore');location.href=j.url}
+  catch(e){stato.textContent='Non riesco ad avviare il collegamento: '+(e.message||'errore')}
+}
+async function caricaAgenda(){
+  if(!codice)return;const box=$('ag');
+  try{
+    const r=await fetch('/api/agenda',{method:'POST',headers:{'x-brain-key':codice}});if(!r.ok)throw 0;const j=await r.json();
+    setSys('s-agenda',!!j.collegata);
+    if(!j.configurato){box.innerHTML='<div class="empty"><i></i><span>Mancano le chiavi Microsoft sul server.</span></div>';return}
+    if(!j.collegata){box.innerHTML='<div class="empty"><i></i><span>'+(j.errore?'Collegamento da rinnovare.':'Outlook non ancora collegato.')+'</span></div><button class="btn" id="ms-go">Collega Outlook</button>';$('ms-go').onclick=collegaOutlook;return}
+    const ev=j.eventi||[];const now=oraLoc();
+    $('ag-n').textContent=ev.filter(e=>e.inizio.slice(0,10)===now.slice(0,10)).length+' OGGI';
+    if(!ev.length){box.innerHTML='<div class="empty"><i></i><span>Niente in calendario nei prossimi giorni. Sospetto.</span></div>';return}
+    let html='<ul>',ult='',pros=false;
+    const nomeG=g=>{const d=new Date(g+'T12:00:00Z'),o=new Date(now.slice(0,10)+'T12:00:00Z'),k=Math.round((d-o)/864e5);return k===0?'Oggi':k===1?'Domani':d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',timeZone:'UTC'})};
+    for(const e of ev){const g=e.inizio.slice(0,10);if(g!==ult){html+='<li class="gg">'+esc(nomeG(g))+'</li>';ult=g}
+      let c='';if(!e.tuttoIlGiorno){if(e.fine<=now)c='fatto';else if(e.inizio<=now)c='ora';else if(!pros){c='pros';pros=true}}
+      const h=e.tuttoIlGiorno?'<span class="h">TUTTO<small>IL GIORNO</small></span>':'<span class="h">'+e.inizio.slice(11,16)+'<small>'+e.fine.slice(11,16)+'</small></span>';
+      html+=`<li class="ev ${c}">${h}<span>${esc(e.titolo)}${e.luogo||e.online?'<span class="l">'+esc(e.luogo||'Online')+'</span>':''}</span></li>`}
+    box.innerHTML=html+'</ul>';
+  }catch(e){setSys('s-agenda',false);box.innerHTML='<div class="empty"><i></i><span>Agenda non raggiungibile.</span></div>'}
+}
+{const q=new URLSearchParams(location.search).get('outlook');if(q){history.replaceState(null,'','/');
+  stato.textContent=q==='ok'?'Outlook collegato. Adesso so anche dove devi essere, Capo.':q==='annullato'?'Collegamento a Outlook annullato.':'Collegamento a Outlook non riuscito, riprova.';setTimeout(()=>stato.textContent='',8000)}}
+setInterval(()=>{if(codice&&!document.hidden){caricaAgenda()}},5*60*1000);
+if(!codice)mostraGate();else{caricaRicordi();caricaAgenda()}
 
 // --- chiamata ---
 let conv=null,busy=false,t0=0,timer=0,raf=0,lv=0;
@@ -598,7 +640,7 @@ function idle(){conv=null;busy=false;window.__fimTalk=false;window.__fimLv=0;btn
 async function chiudi(){
   if(busy&&!conv)return;
   busy=true;try{await conv?.endSession()}catch(e){}idle();
-  setTimeout(caricaRicordi,2500);setTimeout(caricaRicordi,60000);
+  setTimeout(caricaRicordi,2500);setTimeout(caricaRicordi,60000);setTimeout(caricaAgenda,3000);
 }
 $('hang').onclick=chiudi;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&call.classList.contains('on'))chiudi()});
@@ -610,13 +652,13 @@ btn.onclick=async()=>{
   try{await navigator.mediaDevices.getUserMedia({audio:true})}
   catch(e){idle();stato.textContent='Serve il permesso del microfono: consentilo dalle impostazioni del browser.';return}
   apriCall();
-  let signedUrl,memoria='Nessun ricordo disponibile.',oggi=new Date().toLocaleString('it-IT');
+  let signedUrl,memoria='Nessun ricordo disponibile.',agenda='Calendario non disponibile.',oggi=new Date().toLocaleString('it-IT');
   try{
     const r=await fetch('/api/sessione',{method:'POST',headers:{'x-brain-key':codice}});
     if(r.status===401){idle();try{localStorage.removeItem(KEY)}catch(e){}codice='';mostraGate('Il codice non è più valido.');return}
     const j=await r.json();
     if(!r.ok||!j.signedUrl)throw new Error(j.errore||'errore');
-    signedUrl=j.signedUrl;if(j.memoria)memoria=j.memoria;if(j.oggi)oggi=j.oggi;
+    signedUrl=j.signedUrl;if(j.memoria)memoria=j.memoria;if(j.agenda)agenda=j.agenda;if(j.oggi)oggi=j.oggi;
   }catch(e){idle();stato.textContent='Non riesco ad aprire la conversazione: '+(e.message||'errore');return}
   let Conversation;
   try{({Conversation}=await import('https://cdn.jsdelivr.net/npm/@elevenlabs/client/+esm'))}
@@ -624,7 +666,7 @@ btn.onclick=async()=>{
   try{
     conv=await Conversation.startSession({
       signedUrl,
-      dynamicVariables:{memoria,oggi},
+      dynamicVariables:{memoria,oggi,agenda},
       onConnect:()=>{busy=false;fase('ascolta')},
       onDisconnect:()=>{if(call.classList.contains('on')){idle();setTimeout(caricaRicordi,2500);setTimeout(caricaRicordi,60000)}},
       onError:()=>{stato.textContent='La chiamata ha avuto un problema.'},

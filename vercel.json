@@ -5,11 +5,73 @@
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "X-Frame-Options", "value": "DENY" },
-        { "key": "Permissions-Policy", "value": "microphone=(self), camera=(), geolocation=()" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "microphone=(self), camera=(), geolocation=()"
+        }
       ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/memoria",
+      "destination": "/api/strumento?nome=memoria"
+    },
+    {
+      "source": "/api/agenda-strumento",
+      "destination": "/api/strumento?nome=agenda"
+    },
+    {
+      "source": "/api/posta-strumento",
+      "destination": "/api/strumento?nome=posta"
+    },
+    {
+      "source": "/api/crm-strumento",
+      "destination": "/api/strumento?nome=crm"
+    },
+    {
+      "source": "/api/hubspot-strumento",
+      "destination": "/api/strumento?nome=hubspot"
+    },
+    {
+      "source": "/api/lavoro-strumento",
+      "destination": "/api/strumento?nome=lavoro"
+    },
+    {
+      "source": "/api/ricordi",
+      "destination": "/api/plancia?nome=ricordi"
+    },
+    {
+      "source": "/api/agenda",
+      "destination": "/api/plancia?nome=agenda"
+    },
+    {
+      "source": "/api/posta",
+      "destination": "/api/plancia?nome=posta"
+    },
+    {
+      "source": "/api/crm",
+      "destination": "/api/plancia?nome=crm"
+    },
+    {
+      "source": "/api/microsoft/inizio",
+      "destination": "/api/microsoft?passo=inizio"
+    },
+    {
+      "source": "/api/microsoft/ritorno",
+      "destination": "/api/microsoft?passo=ritorno"
     }
   ]
 }

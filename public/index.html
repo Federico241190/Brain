@@ -496,7 +496,7 @@ function curva(c){const P=c.__polar;if(!P)return;const rs=righe(c),Lr=Math.max(1
  rs.forEach(r=>{r.dataset.curva=1;r.style.transform='';r.style.opacity='';r.style.width=Lr+'px';r.style.maxWidth=Lr+'px';r.style.marginLeft='0';r.style.marginRight='0';r.style.boxSizing='border-box'});
  const m=rs.map(r=>{const b=r.getBoundingClientRect();return {r,x:b.left,y:b.top+b.height/2,h:b.height}});
  const A=m.reduce((t,o)=>t+(o.h+GAP)/P.Rt,0)-GAP/P.Rt,lim=P.half-.06,extra=Math.max(0,A/2-lim);
- c.__extra=extra;c.__off=Math.max(-extra,Math.min(extra,c.__off||0));
+ c.__extra=extra;c.__off=c.__inizio?-extra:Math.max(-extra,Math.min(extra,c.__off||0));
  let t=-A/2-c.__off;
  m.forEach(o=>{const th=t+(o.h/2)/P.Rt;t+=(o.h+GAP)/P.Rt;
   const ax=P.cx+P.Rt*Math.cos(th),ay=P.cy+P.Rt*Math.sin(th),fuori=Math.abs(th)-lim;
@@ -542,7 +542,7 @@ function disco(){
   // la scheda occupa tutta l'altezza utile dello spicchio; ogni riga poi si sposta per seguire l'arco
   // la scheda aperta: le righe si dispongono a raggiera, tutte partono dallo stesso arco e il gruppo è centrato nello spicchio
   const half=Math.max(.05,(a1-a0)/2);
-  {const c=f.c;if(!c.classList.contains('fuoco')){c.classList.add('fuoco');c.__off=-1e9;sCurva()}
+  {const c=f.c;if(!c.classList.contains('fuoco')){c.classList.add('fuoco');c.__off=0;c.__inizio=true;sCurva()}
    const E=Math.min(r2*Math.sin(half),cy-124,H-152-cy),T=cy-E,Lb=cx+Ri+2,Rt=Ri+28;
    c.__polar={cx,cy,Rt,r2,half,Lb,T};
    Object.assign(c.style,{left:Lb+'px',top:T+'px',width:(cx+r2-Lb)+'px',height:(2*E)+'px',padding:'0'});
@@ -558,7 +558,7 @@ function disco(){
 function dGira(){cancelAnimationFrame(dAnim);const passo=()=>{dTh+=(dTo-dTh)*.16;if(Math.abs(dTo-dTh)<.002)dTh=dTo;disco();if(dTh!==dTo)dAnim=requestAnimationFrame(passo)};dAnim=requestAnimationFrame(passo)}
 function dVai(d){dTo=Math.round(dTo)+d;dGira()}
 addEventListener('wheel',e=>{if(innerWidth<1100||document.getElementById('call')?.classList.contains('on'))return;
- const sc=e.target.closest?.('section.fuoco');if(sc&&sc.__extra>0){const o=sc.__off||0,n=Math.max(-sc.__extra,Math.min(sc.__extra,o+e.deltaY/sc.__polar.Rt*.6));if(n!==o){sc.__off=n;curva(sc);dRot=0;return}}
+ const sc=e.target.closest?.('section.fuoco');if(sc&&sc.__extra>0){const o=sc.__off||0,n=Math.max(-sc.__extra,Math.min(sc.__extra,o+e.deltaY/sc.__polar.Rt*.6));if(n!==o){sc.__off=n;sc.__inizio=false;curva(sc);dRot=0;return}}
  dRot+=e.deltaY;if(Math.abs(dRot)>=50){dVai(Math.sign(dRot));dRot=0}},{passive:true});
 addEventListener('keydown',e=>{if(innerWidth<1100||/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))return;if(e.key==='ArrowDown'){dVai(1);e.preventDefault()}if(e.key==='ArrowUp'){dVai(-1);e.preventDefault()}});
 document.getElementById('disco')?.addEventListener('click',e=>{const g=e.target.closest('.sp');if(!g)return;const n=DISCO.length,i=+g.dataset.i;let d=((i-dTo)%n+n)%n;if(d>n/2)d-=n;dTo=Math.round(dTo)+d;dGira()});

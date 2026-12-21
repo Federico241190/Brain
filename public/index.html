@@ -488,12 +488,39 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
   @keyframes bootvia{0%{opacity:1;clip-path:inset(0)}40%{opacity:1;clip-path:inset(49.5% 0)}100%{opacity:0;clip-path:inset(50% 0)}}
   body.cine.avvio #dash section{animation-play-state:paused}
 }
+
+/* ===== ologramma del neurone (aggancio bersaglio) ===== */
+#holo{display:none}
+@media (min-width:1100px){
+  body.cine #holo{display:block;position:fixed;z-index:7;width:340px;padding:18px 20px 16px;pointer-events:none;opacity:0;color:#e0faff;
+   background:radial-gradient(ellipse 120% 100% at 0% 50%,rgba(6,30,60,.78),rgba(2,12,28,.55) 70%,rgba(2,12,28,0));
+   -webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+  body.cine #holo.sx{-webkit-mask-image:linear-gradient(270deg,#000 85%,transparent);mask-image:linear-gradient(270deg,#000 85%,transparent);background:radial-gradient(ellipse 120% 100% at 100% 50%,rgba(6,30,60,.78),rgba(2,12,28,.55) 70%,rgba(2,12,28,0));text-align:right}
+  body.cine #holo.on{pointer-events:auto;animation:holoin .7s cubic-bezier(.2,.8,.2,1) forwards}
+  body.cine #holo.via{animation:holovia .45s ease forwards}
+  @keyframes holoin{0%{opacity:0;clip-path:inset(49% 0 49% 0);filter:brightness(3) blur(3px)}35%{opacity:1;clip-path:inset(49% 0 49% 0)}70%{clip-path:inset(0 0 0 0);filter:brightness(1.6)}80%{opacity:.55}88%{opacity:1}100%{opacity:1;clip-path:inset(0);filter:none}}
+  @keyframes holovia{0%{opacity:1;clip-path:inset(0)}100%{opacity:0;clip-path:inset(50% 0 50% 0);filter:brightness(2.5) blur(2px)}}
+  #holo::before{content:'';position:absolute;top:0;bottom:0;width:2px;left:0;background:linear-gradient(transparent,var(--hc,#67e8f9) 20%,var(--hc,#67e8f9) 80%,transparent);box-shadow:0 0 10px var(--hc,#22d3ee)}
+  #holo.sx::before{left:auto;right:0}
+  #holo .hcod{font:500 10.5px var(--mono);letter-spacing:.34em;color:var(--hc,#67e8f9);text-shadow:0 0 8px var(--hc,#22d3ee)}
+  #holo h3{margin:8px 0 6px;font:700 28px/1.05 var(--tech);letter-spacing:.06em;color:#fff;text-shadow:-1px 0 rgba(255,40,120,.45),1px 0 rgba(0,220,255,.7),0 0 18px var(--hc,#22d3ee)}
+  #holo p{margin:0 0 12px;font-size:14px;line-height:1.45;color:#bae6fd}
+  #holo .hsub{font:500 9.5px var(--mono);letter-spacing:.3em;color:#67e8f9;margin:4px 0 8px;padding-bottom:6px;border-bottom:1px solid rgba(103,232,249,.35)}
+  #holo ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;font-size:13.5px;color:#e0faff}
+  #holo li::before{content:'▸ ';color:var(--hc,#67e8f9)}
+  #holo.sx li::before{content:''}#holo.sx li::after{content:' ◂';color:var(--hc,#67e8f9)}
+  #holo .hx{position:absolute;top:8px;right:10px;width:26px;height:26px;border:1px solid rgba(103,232,249,.6);border-radius:50%;background:none;color:#a5f3fc;font-size:12px;cursor:pointer}
+  #holo.sx .hx{right:auto;left:10px}
+  body.cine.mirino #dash section:not(.grande){opacity:.12;filter:blur(1.5px);transition:opacity .5s,filter .5s}
+  body.cine #dash section{transition:opacity .5s,filter .5s}
+}
 </style>
 </head>
 <body>
 
 <canvas id="c" aria-label="Cervello a rete neurale di FIM"></canvas>
 <div class="vign" aria-hidden="true"></div><div class="grana" aria-hidden="true"></div>
+<aside id="holo" aria-live="polite"><button class="hx" type="button" aria-label="Chiudi">✕</button><div class="hcod" id="h-cod"></div><h3 id="h-tit"></h3><p id="h-desc"></p><div class="hsub" id="h-sub"></div><ul id="h-list"></ul></aside>
 <div id="boot" aria-hidden="true"><pre id="boot-t"></pre><div class="bar"><i id="boot-b"></i></div></div>
 <div class="fx"></div>
 
@@ -1034,8 +1061,37 @@ function hud3d(){const t=rm?0:tick/60,X=cx0(),Y=cy0(),lv=window.__fimLv||0;
 // polvere luminosa sospesa
 const polv=Array.from({length:90},()=>({x:Math.random(),y:Math.random(),z:Math.random(),v:.0002+Math.random()*.0005}));
 function polvere(){if(rm)return;polv.forEach(p=>{p.y-=p.v;p.x+=Math.sin(tick/200+p.z*9)*.0002;if(p.y<0){p.y=1;p.x=Math.random()}const r=.6+p.z*1.8;x.fillStyle=`rgba(186,230,253,${(.12+p.z*.45).toFixed(2)})`;if(p.z>.75){x.shadowColor='#7dd3fc';x.shadowBlur=8}x.beginPath();x.arc(p.x*W,p.y*H,r,0,7);x.fill();x.shadowBlur=0})}
+
+// aggancio del neurone: rotazione verso il nodo, mirino, ologramma che si decifra
+let mira=null,miraT=0,ryT=null,vy0=null,focus0=null;
+function decifra(el,txt,dur=520){const ch='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&@$▓░',t0=performance.now();el.textContent='';
+ const f=()=>{const k=Math.min(1,(performance.now()-t0)/dur),n=Math.floor(txt.length*k);let o=txt.slice(0,n);for(let i=n;i<Math.min(txt.length,n+6);i++)o+=txt[i]===' '?' ':ch[Math.random()*ch.length|0];el.textContent=o;if(k<1)requestAnimationFrame(f);else el.textContent=txt};f()}
+function cineApri(n){const g=n.g,h=document.getElementById('holo');sel=n;mira=n;miraT=performance.now();
+ if(vy0===null){vy0=vy;focus0=focus}vy=0;focus=g;ryT=Math.atan2(n.x,n.z)+Math.PI;
+ document.body.classList.add('mirino');h.classList.remove('on','via');h.style.setProperty('--hc',g.c);
+ const hub=n.t==='hub',tit=hub?g.n:n.it[0],desc=hub?g.d:n.it[1],sub=hub?'CONTENUTI':'COSA POTREBBE FARE FIM',lista=hub?g.items.map(i=>i[0]):n.it[2];
+ setTimeout(()=>{ // dopo la rotazione: proiezione
+  const sx=n.sx>cx0(),w=340;h.classList.toggle('sx',!sx);
+  const L=sx?Math.min(W-w-30,n.sx+R*1.05):Math.max(30,n.sx-R*1.05-w);h.style.left=L+'px';h.style.top=Math.max(70,Math.min(H-380,n.sy-120))+'px';
+  decifra(document.getElementById('h-cod'),(hub?'AREA':'NODO')+' // '+g.n.toUpperCase()+' // '+String((N.indexOf(n)*7919)%9000+1000));
+  decifra(document.getElementById('h-tit'),tit,600);document.getElementById('h-desc').textContent='';decifra(document.getElementById('h-desc'),desc||'',800);
+  decifra(document.getElementById('h-sub'),sub,500);
+  const ul=document.getElementById('h-list');ul.innerHTML='';lista.forEach((t,i)=>{const li=document.createElement('li');ul.appendChild(li);setTimeout(()=>decifra(li,t,450),250+i*120)});
+  void h.offsetWidth;h.classList.add('on')},650)}
+function cineChiudi(){const h=document.getElementById('holo');if(!mira)return false;h.classList.remove('on');h.classList.add('via');
+ mira=null;sel=null;ryT=null;document.body.classList.remove('mirino');if(vy0!==null){vy=vy0;focus=focus0;vy0=null}setTimeout(()=>h.classList.remove('via'),460);return true}
+document.querySelector('#holo .hx')?.addEventListener('click',e=>{e.stopPropagation();cineChiudi()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&mira){cineChiudi();e.stopImmediatePropagation()}},true);
+function disegnaMira(){if(!mira)return;const n=mira,k=Math.min(1,(performance.now()-miraT)/650),e=1-Math.pow(1-k,3),c=n.g.c,X=n.sx,Y=n.sy;
+ const d=60-42*e,l=10;x.save();x.strokeStyle=c;x.lineWidth=2;x.shadowColor=c;x.shadowBlur=12;
+ [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>{x.beginPath();x.moveTo(X+a*d,Y+b*(d-l));x.lineTo(X+a*d,Y+b*d);x.lineTo(X+a*(d-l),Y+b*d);x.stroke()});
+ x.lineWidth=1;x.setLineDash([4,6]);x.lineDashOffset=-tick;x.beginPath();x.arc(X,Y,d+10,0,7);x.stroke();x.setLineDash([]);
+ if(k>=1){x.font='500 10px "Share Tech Mono",monospace';x.fillStyle=c;x.textAlign='center';x.fillText('BERSAGLIO AGGANCIATO',X,Y-d-18);
+  const h=document.getElementById('holo');if(h.classList.contains('on')){const r=h.getBoundingClientRect(),sx=!h.classList.contains('sx'),ax=sx?r.left:r.right,ay=r.top+40,q=Math.min(1,(performance.now()-miraT-650)/400);
+   const ex=X+(ax-X)*q,ey=Y+(ay-Y)*q;x.lineWidth=1.4;x.beginPath();x.moveTo(X+(sx?d:-d),Y);x.lineTo(ex,ey);x.stroke();x.fillStyle='#fff';x.beginPath();x.arc(ex,ey,3,0,7);x.fill()}}
+ x.restore()}
 function draw(){
- tick++;if(!drag&&!rm)ry+=vy;
+ tick++;if(!drag&&!rm)ry+=vy;if(ryT!==null&&!drag){let d=((ryT-ry)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI;ry+=d*.09}
  x.clearRect(0,0,W,H);
  const gr=x.createRadialGradient(cx0(),cy0(),0,cx0(),cy0(),R*1.9);gr.addColorStop(0,'rgba(34,211,238,.12)');gr.addColorStop(1,'rgba(2,6,11,0)');x.fillStyle=gr;x.fillRect(0,0,W,H);
  const cine=document.body.classList.contains('cine'),Rk=R,na=Math.max(0,Math.min(1,(performance.now()-nascita)/1600)),ez=cine?(nascita>performance.now()?0:1-Math.pow(1-na,3)):1;R=Rk*Math.max(.001,ez);
@@ -1051,20 +1107,21 @@ function draw(){
   if(n.t==='hub'||n.t==='item'){x.shadowColor=n.c;x.shadowBlur=n.t==='hub'?22:12}
   x.beginPath();x.arc(n.sx,n.sy,r,0,7);x.fill();x.shadowBlur=0;
   if(n.t==='hub'&&o>.5){x.strokeStyle=hex(n.c,.7);x.beginPath();x.arc(n.sx,n.sy,r+5,0,7);x.stroke()}
-  if((n.t==='hub'||(n.t==='item'&&(focus===n.g||n===sel)))&&o>.5){x.font=(n.t==='hub'?'600 14px':'500 13px')+' Rajdhani,sans-serif';x.fillStyle=n.t==='hub'?n.c:'#dcf7ff';x.textAlign='center';x.fillText(n.t==='hub'?n.g.n.toUpperCase():n.it[0],n.sx,n.sy-r-9)}
+  if((n.t==='hub'||(n.t==='item'&&((focus===n.g&&!mira)||n===sel)))&&o>.5&&!(mira&&n===mira)){x.font=(n.t==='hub'?'600 14px':'500 13px')+' Rajdhani,sans-serif';x.fillStyle=n.t==='hub'?n.c:'#dcf7ff';x.textAlign='center';x.fillText(n.t==='hub'?n.g.n.toUpperCase():n.it[0],n.sx,n.sy-r-9)}
  });
- R=Rk;requestAnimationFrame(draw);
+ disegnaMira();R=Rk;requestAnimationFrame(draw);
 }
 const pn=document.getElementById('panel'),$=i=>document.getElementById(i);
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function open(n){sel=n;const g=n.g;
+function open(n){if(document.body.classList.contains('cine'))return cineApri(n);sel=n;const g=n.g;
  if(n.t==='hub'){$('pl').textContent='Area';$('pt').textContent=g.n;$('pt').style.color=g.c;$('pk').textContent=g.d;$('pd').innerHTML='<ul style="color:'+g.c+'">'+g.items.map(i=>'<li><span style="color:var(--ink)">'+esc(i[0])+'</span></li>').join('')+'</ul>'}
  else{$('pl').textContent=g.n;$('pt').textContent=n.it[0];$('pt').style.color=g.c;$('pk').textContent=n.it[1];$('pd').innerHTML='<div class="lbl">Cosa potrebbe fare FIM</div><ul style="color:'+g.c+'">'+n.it[2].map(s=>'<li><span style="color:var(--ink)">'+esc(s)+'</span></li>').join('')+'</ul>'}
  pn.classList.add('on')}
 $('x').onclick=()=>{pn.classList.remove('on');sel=null};
+window.fimNodo=i=>{const L=N.filter(n=>n.t==='item'||n.t==='hub');if(L[i])open(L[i])};
 cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,ry,rx,m:0}});
 addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.m=Math.max(drag.m,Math.abs(dx)+Math.abs(dy));ry=drag.ry+dx*.006;rx=Math.max(-1.2,Math.min(1.2,drag.rx+dy*.006))});
-addEventListener('pointerup',e=>{if(drag&&drag.m<6){let best=null,bd=26;N.forEach(n=>{if(n.t!=='hub'&&n.t!=='item')return;const d=Math.hypot(n.sx-e.clientX,n.sy-e.clientY);if(d<bd&&lit(n)){bd=d;best=n}});if(best)open(best)}drag=null});
+addEventListener('pointerup',e=>{if(drag&&drag.m<6){let best=null,bd=26;if(mira&&!e.target.closest?.('#holo')){const dd=Math.hypot(mira.sx-e.clientX,mira.sy-e.clientY);if(dd>30){cineChiudi();drag=null;return}}N.forEach(n=>{if(n.t!=='hub'&&n.t!=='item')return;const d=Math.hypot(n.sx-e.clientX,n.sy-e.clientY);if(d<bd&&lit(n)){bd=d;best=n}});if(best)open(best)}drag=null});
 const dock=$('dock');
 dock.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;dock.querySelectorAll('button[data-i]').forEach(k=>k.setAttribute('aria-pressed',k===b));const i=+b.dataset.i;focus=i<0?null:C[i];if(focus)open(focus.h);else{pn.classList.remove('on');sel=null}});
 const dash=$('dash'),ob=$('oggi');

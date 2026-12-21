@@ -218,6 +218,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
   .col section.glass{border-color:transparent;border-radius:0}
   .col section.glass::before,.col section.glass::after{z-index:1}
   svg.contorno{position:absolute;left:-1px;top:-1px;pointer-events:none;overflow:visible;z-index:0}
+  .duo>section.c-ora,.duo>section:has(.w-meteo),.duo>section:has(#g-mem){flex:1 1 0!important}
+  .duo>section:has(#g-day),.duo>section:has(#s-voce),.duo>section:has(#wave){display:none!important}
   .duo{gap:16px}
   .col>*{flex:var(--g,1) 1 0;min-height:0}
   .col>.duo{min-height:118px}
@@ -454,7 +456,9 @@ function corona(){
  const cols=[...document.querySelectorAll('#dash .col')],cards=[...document.querySelectorAll('#dash .col section')];
  if(W<1100){cols.forEach(c=>c.removeAttribute('style'));cards.forEach(c=>{c.style.clipPath='';c.style.paddingLeft='';c.style.paddingRight='';c.querySelector(':scope>svg.contorno')?.remove()});return}
  const cx=W/2,cy=CY,Rc=R*1.92+20,top=122,bot=150,lar=Math.max(280,cx-22-Rc*0.45);
- cols.forEach(c=>{const sx=c.classList.contains('l');Object.assign(c.style,{top:top+'px',bottom:bot+'px',width:lar+'px',left:sx?'22px':'',right:sx?'':'22px'})});
+ // le schede partono dall'anello e arrivano a due terzi della distanza dal bordo dello schermo
+ const fuori=22+(cx-22-Rc)/3,larg=Math.max(260,lar+22-fuori);
+ cols.forEach(c=>{const sx=c.classList.contains('l');Object.assign(c.style,{top:top+'px',bottom:bot+'px',width:larg+'px',left:sx?fuori+'px':'',right:sx?'':fuori+'px'})});
  cards.forEach(c=>{c.style.clipPath='';c.style.paddingLeft='';c.style.paddingRight=''});
  for(let giro=0;giro<2;giro++)cards.forEach(c=>{
   const r=c.getBoundingClientRect(),sx=c.closest('.col').classList.contains('l'),N=28,pts=[];let lib=r.width;

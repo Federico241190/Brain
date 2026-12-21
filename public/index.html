@@ -479,7 +479,7 @@ function corona(){
   const d='M'+poly.map(p=>ins(p).map(v=>v.toFixed(1)).join(' ')).join('L')+'Z';
   const curvi=pts.filter(p=>sx?p[0]<r.width-1:p[0]>1);
   const dc=curvi.length>1?'M'+curvi.map(p=>ins(p).map(v=>v.toFixed(1)).join(' ')).join('L'):'';
-  g.innerHTML=`<path d="${d}" fill="none" stroke="rgba(34,211,238,.42)" stroke-width="1"/>`+(dc?`<path d="${dc}" fill="none" stroke="rgba(103,232,249,.75)" stroke-width="1.6" style="filter:drop-shadow(0 0 4px rgba(34,211,238,.9))"/>`:'');
+  g.innerHTML=`<path d="${d}" fill="none" stroke="rgba(103,232,249,.75)" stroke-width="1.4" style="filter:drop-shadow(0 0 3px rgba(34,211,238,.7))"/>`+(dc?`<path d="${dc}" fill="none" stroke="rgba(103,232,249,.75)" stroke-width="1.6" style="filter:drop-shadow(0 0 4px rgba(34,211,238,.9))"/>`:'');
  });
 }
 window.__corona=()=>requestAnimationFrame(corona);

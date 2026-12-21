@@ -208,12 +208,30 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
 #gate button{margin-top:12px;width:100%;min-height:50px;border-radius:4px;border:1px solid var(--cy);background:rgba(34,211,238,.14);font:700 16px/1 var(--tech);letter-spacing:.22em;text-transform:uppercase}
 #gerr{min-height:1.4em;margin-top:12px;color:var(--rd);font-size:13px}
 
-/* ---- schermo grande ---- */
+/* ---- schermo grande: corona attorno al cervello ---- */
+.duo{display:flex;gap:12px;min-height:0}
+.duo>section{flex:var(--g,1) 1 0;min-width:0;box-sizing:border-box;overflow:hidden}
+.c-ora .row{justify-content:space-around;gap:10px}
 @media (min-width:1100px){
-  #dash{top:calc(96px + var(--st));bottom:calc(150px + var(--sb));left:22px;right:22px;justify-content:space-between;pointer-events:none}
-  .col{width:300px;pointer-events:auto;overflow:auto;scrollbar-width:none}
-  .col::-webkit-scrollbar{display:none}
-  .col.r{width:330px}
+  #dash{inset:0;pointer-events:none}
+  .col{position:fixed;display:flex;flex-direction:column;gap:12px;pointer-events:none}
+  .col>*{flex:var(--g,1) 1 0;min-height:0}
+  .col>.duo{min-height:118px}
+  .gauge{flex-wrap:wrap}
+  .col section,.duo{pointer-events:auto}
+  .col section{display:flex;flex-direction:column;overflow:hidden}
+  .col section>#ag,.col section>#po,.col section>#cr,.col section>#mem{flex:1;min-height:0;overflow:auto;scrollbar-width:thin}
+  #ag ul,#po ul,#cr ul,#mem{max-height:none}
+  .c-ora{justify-content:center}
+  .c-ora .w-date{width:128px}.c-ora .w-date .d{font-size:44px}
+  .c-ora .w-clock{width:104px}.c-ora .w-clock .t{font-size:26px}
+  .wavebox{justify-content:space-between}
+  #wave{flex:1;min-height:40px;height:auto}
+}
+@media (min-width:1100px) and (max-width:1439px){
+  .c-ora .w-date{width:100px}.c-ora .w-date .d{font-size:34px}.c-ora .w-date .m,.c-ora .w-date .g{font-size:9.5px}
+  .c-ora .w-clock{width:88px}.c-ora .w-clock .t{font-size:20px}
+  .gauge .ring{width:70px}
 }
 /* ---- telefono e tablet ---- */
 @media (max-width:1099px){
@@ -240,6 +258,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
   #stato{bottom:calc(190px + var(--sb))}
   #panel{right:14px;top:calc(80px + var(--st))}
   #mem{max-height:none}
+  .duo{flex-direction:column}
+  .duo>section{flex:none;overflow:visible}
 }
 </style>
 </head>
@@ -255,7 +275,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
   <div class="grab"></div>
   <button id="dashx" aria-label="Chiudi">×</button>
   <div class="col l">
-    <div class="row">
+    <div class="duo" style="--g:1.15">
+    <section class="card glass c-ora" style="--g:1.5">
+      <div class="row">
       <div class="ring w-date">
         <svg viewBox="0 0 100 100" aria-hidden="true">
           <circle cx="50" cy="50" r="48" class="track" stroke-width=".6"/>
@@ -273,29 +295,49 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
         </svg>
         <div class="in"><div class="t num" id="clock">--:--</div><div class="s" id="sec">SEC 00</div></div>
       </div>
-    </div>
-    <section class="gauge glass">
+      </div>
+    </section>
+    <section style="--g:1" class="gauge glass">
       <div class="ring">
         <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" class="track" stroke-width="7"/><circle cx="50" cy="50" r="44" class="bar" id="g-day" stroke-width="7" stroke-dasharray="276.5" stroke-dashoffset="276.5" transform="rotate(-90 50 50)"/></svg>
         <div class="in"><b id="g-day-n">0%</b><small>GIORNO</small></div>
       </div>
       <div><h3>Giornata</h3><p id="g-day-t">Dalle 9:30 alle 19:00.</p></div>
     </section>
-    <section class="gauge glass">
+    </div>
+    <section style="--g:2.2" class="card glass">
+      <h2><span class="lbl">Agenda</span><small id="ag-n">OUTLOOK</small></h2>
+      <div id="ag"><div class="empty"><i></i><span>Controllo il calendario…</span></div></div>
+    </section>
+    <section style="--g:1.6" class="card glass">
+      <h2><span class="lbl">Ultimi ricordi</span><small id="mem-n"></small></h2>
+      <ul id="mem"></ul>
+    </section>
+    <div class="duo" style="--g:1">
+    <section style="--g:1" class="gauge glass">
       <div class="ring">
         <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" class="track" stroke-width="7"/><circle cx="50" cy="50" r="44" class="bar" id="g-mem" stroke-width="7" stroke-dasharray="276.5" stroke-dashoffset="276.5" transform="rotate(-90 50 50)" style="stroke:#a78bfa;filter:drop-shadow(0 0 4px rgba(167,139,250,.8))"/></svg>
         <div class="in"><b id="g-mem-n">0</b><small>RICORDI</small></div>
       </div>
       <div><h3 style="color:#a78bfa">Memoria</h3><p id="g-mem-t">Quello che FIM sa di te.</p></div>
     </section>
-    <section class="card glass wavebox">
+    <section style="--g:1" class="card glass wavebox">
       <h2><span class="lbl">Attività neurale</span><small id="wave-n">IDLE</small></h2>
       <canvas id="wave"></canvas>
     </section>
+    </div>
   </div>
-
   <div class="col r">
-    <section class="card glass">
+    <div class="duo" style="--g:1.25">
+    <section style="--g:1" class="card glass">
+      <h2><span class="lbl">Sistemi</span><small>STATO</small></h2>
+      <div class="sysrow on" id="s-voce"><span>Voce</span><i></i><em>ON</em></div>
+      <div class="sysrow" id="s-mem"><span>Memoria</span><i></i><em>OFF</em></div>
+      <div class="sysrow" id="s-agenda"><span>Agenda</span><i></i><em>OFF</em></div>
+      <div class="sysrow" id="s-posta"><span>Posta</span><i></i><em>OFF</em></div>
+      <div class="sysrow" id="s-crm"><span>CRM</span><i></i><em>OFF</em></div>
+    </section>
+<section style="--g:1.5" class="card glass">
       <h2><span class="lbl">Meteo</span><small>MAGENTA</small></h2>
       <div class="w-meteo">
         <div class="ring">
@@ -306,29 +348,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
       </div>
       <div id="m-days"></div>
     </section>
-    <section class="card glass">
-      <h2><span class="lbl">Sistemi</span><small>STATO</small></h2>
-      <div class="sysrow on" id="s-voce"><span>Voce</span><i></i><em>ON</em></div>
-      <div class="sysrow" id="s-mem"><span>Memoria</span><i></i><em>OFF</em></div>
-      <div class="sysrow" id="s-agenda"><span>Agenda</span><i></i><em>OFF</em></div>
-      <div class="sysrow" id="s-posta"><span>Posta</span><i></i><em>OFF</em></div>
-      <div class="sysrow" id="s-crm"><span>CRM</span><i></i><em>OFF</em></div>
-    </section>
-    <section class="card glass">
-      <h2><span class="lbl">Agenda</span><small id="ag-n">OUTLOOK</small></h2>
-      <div id="ag"><div class="empty"><i></i><span>Controllo il calendario…</span></div></div>
-    </section>
-    <section class="card glass">
+    </div>
+    <section style="--g:2.2" class="card glass">
       <h2><span class="lbl">In sospeso</span><small id="cr-n">HUBSPOT</small></h2>
       <div id="cr"><div class="empty"><i></i><span>Controllo HubSpot…</span></div></div>
     </section>
-    <section class="card glass">
+    <section style="--g:1.8" class="card glass">
       <h2><span class="lbl">Posta</span><small id="po-n">OUTLOOK</small></h2>
       <div id="po"><div class="empty"><i></i><span>Controllo la posta…</span></div></div>
-    </section>
-    <section class="card glass">
-      <h2><span class="lbl">Ultimi ricordi</span><small id="mem-n"></small></h2>
-      <ul id="mem"></ul>
     </section>
   </div>
 </aside>
@@ -414,9 +441,36 @@ const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let W,H,R,dpr,CY=0;
 function size(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);
  const desk=W>=1100;
- const top=desk?100:90,bot=desk?150:210;
- const aw=desk?W-720:W,ah=H-top-bot;
- R=Math.max(70,Math.min(aw/3.9,ah/3.9));CY=top+ah/2}
+ const top=desk?122:90,bot=desk?150:210;
+ const ah=H-top-bot;
+ R=desk?Math.max(70,Math.min(ah/3.85,(W/2-240)/1.92)):Math.max(70,Math.min(W/3.9,ah/3.9));CY=top+ah/2;
+ requestAnimationFrame(corona)}
+// blocchi della plancia disposti a corona: il lato verso il cervello segue il cerchio
+function corona(){
+ const cols=[...document.querySelectorAll('#dash .col')],cards=[...document.querySelectorAll('#dash .col section')];
+ if(W<1100){cols.forEach(c=>c.removeAttribute('style'));cards.forEach(c=>{c.style.clipPath='';c.style.paddingLeft='';c.style.paddingRight=''});return}
+ const cx=W/2,cy=CY,Rc=R*1.92,top=122,bot=150,lar=Math.max(280,cx-22-Rc*0.5);
+ cols.forEach(c=>{const sx=c.classList.contains('l');Object.assign(c.style,{top:top+'px',bottom:bot+'px',width:lar+'px',left:sx?'22px':'',right:sx?'':'22px'})});
+ cards.forEach(c=>{c.style.clipPath='';c.style.paddingLeft='';c.style.paddingRight=''});
+ for(let giro=0;giro<2;giro++)cards.forEach(c=>{
+  const r=c.getBoundingClientRect(),sx=c.closest('.col').classList.contains('l'),N=28,pts=[];let lib=r.width;
+  for(let k=0;k<=N;k++){const y=r.top+r.height*k/N,dy=y-cy,d=Math.abs(dy)<Rc?Math.sqrt(Rc*Rc-dy*dy):-1;
+   let x;if(sx){x=d<0?r.width:Math.min(r.width,Math.max(0,cx-d-r.left))}else{x=d<0?0:Math.max(0,Math.min(r.width,cx+d-r.left))}
+   pts.push([x,r.height*k/N]);lib=Math.min(lib,sx?x:r.width-x)}
+  if(!c.dataset.fisso){const pad=Math.max(0,r.width-lib)+16;if(sx)c.style.paddingRight=pad+'px';else c.style.paddingLeft=pad+'px'}
+ });
+ // seconda passata: le misure finali (il padding può aver cambiato le larghezze) danno il ritaglio
+ cards.forEach(c=>{
+  const r=c.getBoundingClientRect(),sx=c.closest('.col').classList.contains('l'),N=32,pts=[];
+  for(let k=0;k<=N;k++){const y=r.top+r.height*k/N,dy=y-cy,d=Math.abs(dy)<Rc?Math.sqrt(Rc*Rc-dy*dy):-1;
+   let x;if(sx){x=d<0?r.width:Math.min(r.width,Math.max(0,cx-d-r.left))}else{x=d<0?0:Math.max(0,Math.min(r.width,cx+d-r.left))}
+   pts.push([x,r.height*k/N])}
+  const poly=sx?[[0,0],...pts,[0,r.height]]:[[r.width,0],...pts,[r.width,r.height]];
+  c.style.clipPath='polygon('+poly.map(p=>p[0].toFixed(1)+'px '+p[1].toFixed(1)+'px').join(',')+')';
+ });
+}
+window.__corona=()=>requestAnimationFrame(corona);
+
 addEventListener('resize',size);size();
 const N=[],E=[];
 const core={x:0,y:0,z:0,r:9,c:'#e9fbff',t:'core'};N.push(core);
@@ -448,6 +502,7 @@ function hud(){
  const circ=(r,c,w=1,d)=>{x.strokeStyle=c;x.lineWidth=w;x.setLineDash(d||[]);x.beginPath();x.arc(0,0,r,0,7);x.stroke();x.setLineDash([])};
  const arc=(r,a0,len,w,c)=>{x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.arc(0,0,r,a0,a0+len);x.stroke()};
  circ(R*1.38,'rgba(34,211,238,.10)');
+ if(W>=1100){x.shadowColor='#22d3ee';x.shadowBlur=12;circ(R*1.92,'rgba(34,211,238,.45)',1.2);x.shadowBlur=0;circ(R*1.92+5,'rgba(34,211,238,.12)',1,[2,5])}
  for(let i=0;i<180;i++){const a=i/180*Math.PI*2,big=i%15===0,l=big?10:4;x.strokeStyle=big?'rgba(34,211,238,.5)':'rgba(34,211,238,.14)';x.lineWidth=1;x.beginPath();x.moveTo(Math.cos(a)*R*1.38,Math.sin(a)*R*1.38);x.lineTo(Math.cos(a)*(R*1.38-l),Math.sin(a)*(R*1.38-l));x.stroke()}
  // segmenti spessi rotanti
  for(let k=0;k<6;k++)arc(R*1.48,t*.18+k*Math.PI/3,Math.PI/3-.12,6,k%2?'rgba(34,211,238,.10)':'rgba(34,211,238,.26)');

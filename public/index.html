@@ -480,9 +480,11 @@ function dPeso(p){const g=p<0?Math.exp(-p*p/(2*.3*.3)):Math.exp(-p*p/(2*.8*.8));
 function dSettore(cx,cy,r1,r2,a0,a1){const P=(r,a)=>[(cx+r*Math.cos(a)).toFixed(1),(cy+r*Math.sin(a)).toFixed(1)],L=(a1-a0)>Math.PI?1:0;
  return `M${P(r1,a0)}A${r1} ${r1} 0 ${L} 1 ${P(r1,a1)}L${P(r2,a1)}A${r2} ${r2} 0 ${L} 0 ${P(r2,a0)}Z`}
 // righe della scheda aperta: ognuna parte dall'arco interno e finisce prima di quello esterno
-function righe(el){const o=[];for(const ch of el.children){if(/^(svg|SCRIPT|STYLE)$/i.test(ch.tagName))continue;const cs=getComputedStyle(ch);if(cs.display==='none')continue;
- const bl=[...ch.children].filter(k=>!/^inline/.test(getComputedStyle(k).display));
- if(/^(UL|OL)$/.test(ch.tagName)||(cs.display==='block'&&bl.length>1&&ch.getBoundingClientRect().height>90))o.push(...righe(ch));else o.push(ch)}return o}
+function righe(el){const o=[];for(const ch of el.children){if(/^(svg|SCRIPT|STYLE)$/i.test(ch.tagName))continue;if(getComputedStyle(ch).display==='none')continue;
+ // si scende dentro i contenitori i cui figli sono impilati uno sotto l'altro (elenchi, gruppi di righe)
+ const k=[...ch.children].filter(e=>getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>0),rr=k.map(e=>e.getBoundingClientRect());
+ const pila=k.length>1&&rr.every((r,i)=>i===0||r.top>=rr[i-1].bottom-2)&&ch.getBoundingClientRect().height>60;
+ if(pila)o.push(...righe(ch));else o.push(ch)}return o}
 function curva(c){const lato=c.__lato;if(!lato)return;const rs=righe(c);
  for(let giro=0;giro<2;giro++)rs.forEach(r=>{r.dataset.curva=1;const ml=parseFloat(r.style.marginLeft)||0,mr=parseFloat(r.style.marginRight)||0,b=r.getBoundingClientRect();
   const [i1,o1]=lato(b.top),[i2,o2]=lato(b.bottom),base=b.left-ml,fine=b.right+mr;

@@ -11,6 +11,7 @@ import { codiceValido } from "../lib/accesso.js";
 import { hsPronto, compiti, trattativeAperte, formattaCompiti, formattaTrattative } from "../lib/hubspot.js";
 import { dbPronto, leggiMemorie, formattaMemorie } from "../lib/supabase.js";
 import { ricorrenzeVicine, formattaRicorrenze } from "../lib/persone.js";
+import { promemoriaAppuntamenti, impegniInScadenza } from "../lib/richiamo.js";
 import { msPronto, eventi, formattaEventi, giornoLocale, nonLette, formattaPosta } from "../lib/microsoft.js";
 
 function oggi() {
@@ -52,9 +53,16 @@ async function crmPerChiamata() {
 async function memoriaPerChiamata() {
   if (!dbPronto()) return "Memoria non ancora collegata.";
   try {
-    const [m, ric] = await Promise.all([leggiMemorie(60), ricorrenzeVicine(14).catch(() => [])]);
+    const entro = (p, ms) => Promise.race([p.catch(() => ""), new Promise((r) => setTimeout(() => r(""), ms))]);
+    const [m, ric, app, imp] = await Promise.all([
+      leggiMemorie(60), ricorrenzeVicine(14).catch(() => []),
+      entro(promemoriaAppuntamenti(), 6000), entro(impegniInScadenza(7), 3000),
+    ]);
     const r = formattaRicorrenze(ric);
-    return formattaMemorie(m) + (r ? "\n\nRICORRENZE NEI PROSSIMI 14 GIORNI (archivio Persone; ricordale a Federico a inizio chiamata se mancano 7 giorni o meno):\n" + r : "");
+    return formattaMemorie(m)
+      + (app ? "\n\nDA RICORDARE PER GLI APPUNTAMENTI DI OGGI E DOMANI (dal dossier clienti e dall'archivio persone):\n" + app : "")
+      + (imp ? "\n\nIMPEGNI CON I CLIENTI IN SCADENZA O SCADUTI:\n" + imp : "")
+      + (r ? "\n\nRICORRENZE NEI PROSSIMI 14 GIORNI (archivio Persone):\n" + r : "");
   } catch (e) {
     return "Memoria momentaneamente non raggiungibile.";
   }

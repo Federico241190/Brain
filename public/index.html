@@ -747,7 +747,8 @@ const C=[
   ['Whisky','Percorso Macallan',['Schede di degustazione']],
   ['Pipa','Fumo lento',['Tabacchi provati']],
   ['Arte','Tecnica mista',['Idee e riferimenti']]]},
- {n:'Clienti',c:'#38bdf8',d:'Tutti i clienti: HubSpot e quello che racconti a FIM.',dinamico:'clienti',items:[]}
+ {n:'Clienti',c:'#38bdf8',d:'Tutti i clienti: HubSpot e quello che racconti a FIM.',dinamico:'clienti',items:[]},
+ {n:'Persone',c:'#fbbf24',d:'Famiglia, amici, clienti: schede, episodi e ricorrenze. Privato.',dinamico:'persone',items:[]}
 ];
 
 const cv=document.getElementById('c'),x=cv.getContext('2d');
@@ -1164,6 +1165,8 @@ function costruisciLivello(figli,col,g){const nodi=[],archi=[],cn={x:0,y:0,z:0,r
 // rami dinamici: clienti da HubSpot e dal dossier
 async function chiediClienti(corpo){const r=await fetch('/api/clienti',{method:'POST',headers:{'Content-Type':'application/json','x-brain-key':localStorage.getItem('brain.codice')||''},body:JSON.stringify(corpo)});const j=await r.json();if(!j.collegato)throw new Error(j.errore||'HubSpot non raggiungibile');return j}
 const CLI_COL='#38bdf8';
+const PER_COL='#fbbf24';
+async function chiediPersone(corpo){const r=await fetch('/api/persone',{method:'POST',headers:{'Content-Type':'application/json','x-brain-key':localStorage.getItem('brain.codice')||''},body:JSON.stringify(corpo)});const j=await r.json();if(!j.collegato)throw new Error(j.errore||'Archivio non raggiungibile');return j}
 function figliDinamici(n){const g=n.g;
  if(n.t==='hub'&&!n.lab&&g&&g.dinamico==='clienti')return{nome:'Clienti',col:CLI_COL,g,figli:[
   {lab:'Situazione',desc:'In trattativa, best, a rischio disdetta, Be Leader, lead.',dim:'situazione'},
@@ -1177,6 +1180,12 @@ function figliDinamici(n){const g=n.g;
  if(n.gruppo)return{nome:n.nomeG||n.lab,col:CLI_COL,g,figli:n.gruppo.length?n.gruppo.map(x=>({lab:x.n,desc:x.sub,cliente:x.id})):[{lab:'Nessuna azienda',desc:'Questo gruppo è vuoto.',foglia:true,lista:[]}]};
  if(n.cliente)return chiediClienti({id:n.cliente}).then(j=>{const d=j.dossier;
   return{nome:d.nome,col:CLI_COL,g,figli:[{lab:'Anagrafica',desc:d.sottotitolo,sub:'SCHEDA',lista:d.anagrafica,foglia:true},...d.rami.map(r=>({lab:r.lab,desc:r.desc,sub:'DOSSIER · '+d.nome.toUpperCase(),lista:r.lista,foglia:true}))]}});
+ if(n.t==='hub'&&!n.lab&&g&&g.dinamico==='persone')return chiediPersone({}).then(j=>({nome:'Persone',col:PER_COL,g,figli:[
+  ...j.gruppi.map(x=>({lab:x.nome+' · '+x.totale,desc:x.desc,persGruppo:x.lista,nomeG:x.nome})),
+  {lab:'Ricorrenze in arrivo',desc:j.ricorrenze.length?j.ricorrenze.length+' nei prossimi 30 giorni':'Nessuna nei prossimi 30 giorni',sub:'PROSSIMI 30 GIORNI',lista:j.ricorrenze,foglia:true}]}));
+ if(n.persGruppo)return{nome:n.nomeG,col:PER_COL,g,figli:n.persGruppo.length?n.persGruppo.map(x=>({lab:x.n,desc:x.sub,persona:x.id})):[{lab:'Ancora nessuno',desc:'Racconta a FIM di una persona e la scheda nasce qui.',foglia:true,lista:[]}]};
+ if(n.persona)return chiediPersone({id:n.persona}).then(j=>{const d=j.scheda;
+  return{nome:d.nome,col:PER_COL,g,figli:[{lab:'Scheda',desc:d.sottotitolo,sub:'PERSONA',lista:d.anagrafica,foglia:true},...d.rami.map(r=>({lab:r.lab,desc:r.desc,sub:'ARCHIVIO · '+d.nome.toUpperCase(),lista:r.lista,foglia:true}))]}});
  return null}
 function figliDi(n){const dn=figliDinamici(n);if(dn)return dn;const g=n.g;
  if(n.t==='hub'&&!n.lab&&g)return{nome:g.n,col:g.c,g,figli:g.items.map(it=>({lab:it[0],desc:it[1],sub:'COSA POTREBBE FARE FIM',lista:it[2],it,azioni:it[2]}))};

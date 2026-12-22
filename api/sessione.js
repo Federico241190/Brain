@@ -10,6 +10,7 @@
 import { codiceValido } from "../lib/accesso.js";
 import { hsPronto, compiti, trattativeAperte, formattaCompiti, formattaTrattative } from "../lib/hubspot.js";
 import { dbPronto, leggiMemorie, formattaMemorie } from "../lib/supabase.js";
+import { ricorrenzeVicine, formattaRicorrenze } from "../lib/persone.js";
 import { msPronto, eventi, formattaEventi, giornoLocale, nonLette, formattaPosta } from "../lib/microsoft.js";
 
 function oggi() {
@@ -51,7 +52,9 @@ async function crmPerChiamata() {
 async function memoriaPerChiamata() {
   if (!dbPronto()) return "Memoria non ancora collegata.";
   try {
-    return formattaMemorie(await leggiMemorie(60));
+    const [m, ric] = await Promise.all([leggiMemorie(60), ricorrenzeVicine(14).catch(() => [])]);
+    const r = formattaRicorrenze(ric);
+    return formattaMemorie(m) + (r ? "\n\nRICORRENZE NEI PROSSIMI 14 GIORNI (archivio Persone; ricordale a Federico a inizio chiamata se mancano 7 giorni o meno):\n" + r : "");
   } catch (e) {
     return "Memoria momentaneamente non raggiungibile.";
   }

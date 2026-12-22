@@ -4,8 +4,9 @@ import agenda from "../lib/h/agenda.js";
 import posta from "../lib/h/posta.js";
 import crm from "../lib/h/crm.js";
 import clienti from "../lib/h/clienti.js";
+import persone from "../lib/h/persone.js";
 
-const H = { ricordi, agenda, posta, crm, clienti };
+const H = { ricordi, agenda, posta, crm, clienti, persone };
 
 export default function handler(req, res) {
   const h = H[String((req.query && req.query.nome) || "")];

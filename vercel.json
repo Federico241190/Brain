@@ -80,6 +80,14 @@
     {
       "source": "/api/clienti",
       "destination": "/api/plancia?nome=clienti"
+    },
+    {
+      "source": "/api/persone-strumento",
+      "destination": "/api/strumento?nome=persone"
+    },
+    {
+      "source": "/api/persone",
+      "destination": "/api/plancia?nome=persone"
     }
   ]
 }

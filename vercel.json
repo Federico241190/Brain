@@ -88,6 +88,18 @@
     {
       "source": "/api/persone",
       "destination": "/api/plancia?nome=persone"
+    },
+    {
+      "source": "/api/ascolto",
+      "destination": "/api/plancia?nome=ascolto"
     }
-  ]
+  ],
+  "functions": {
+    "api/plancia.js": {
+      "maxDuration": 300
+    },
+    "api/strumento.js": {
+      "maxDuration": 60
+    }
+  }
 }

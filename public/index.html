@@ -544,6 +544,35 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
   body.cine #lampo.via{animation:lampo .7s ease-out}
   @keyframes lampo{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
 }
+
+/* ---------- Modalità Ascolto ---------- */
+#rec{pointer-events:auto;margin-top:10px;background:none;border:1px solid rgba(251,113,133,.55);color:#fecdd3;font:600 10.5px/1 var(--mono);letter-spacing:.28em;padding:8px 14px 8px 12px;border-radius:20px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-transform:uppercase}
+#rec::before{content:'';width:8px;height:8px;border-radius:50%;background:#fb7185;box-shadow:0 0 10px #fb7185}
+#rec:hover{background:rgba(251,113,133,.12)}
+#asc{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;background:radial-gradient(circle at 50% 45%,rgba(40,8,18,.55),rgba(2,6,11,.94) 62%);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s;font-family:var(--mono);color:#e0faff;text-align:center}
+#asc.on{opacity:1;visibility:visible}
+#asc .an{position:relative;width:min(300px,62vw);aspect-ratio:1;display:grid;place-items:center}
+#asc .an svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#asc .an .g1{transform-origin:50% 50%;animation:ascGira 14s linear infinite}
+#asc .an .g2{transform-origin:50% 50%;animation:ascGira 22s linear infinite reverse}
+#asc.lavora .an .g1{animation-duration:2.4s}
+@keyframes ascGira{to{transform:rotate(360deg)}}
+#asc .an canvas{width:62%;height:30%}
+#asc .lb{font-size:11px;letter-spacing:.42em;color:#fda4af;display:flex;align-items:center;gap:10px}
+#asc .lb i{width:9px;height:9px;border-radius:50%;background:#fb7185;box-shadow:0 0 14px #fb7185;animation:ascBlink 1.2s steps(2) infinite}
+#asc.lavora .lb i{background:#22d3ee;box-shadow:0 0 14px #22d3ee}
+@keyframes ascBlink{50%{opacity:.15}}
+#asc .tm{font:300 46px/1 var(--mono);letter-spacing:.12em;text-shadow:0 0 22px rgba(34,211,238,.7)}
+#asc .sub{max-width:min(760px,90vw);min-height:2.6em;font:400 15px/1.5 Inter,system-ui,sans-serif;color:#bae6fd;opacity:.9}
+#asc .st{font-size:10.5px;letter-spacing:.24em;color:#7dd3fc;opacity:.8}
+#asc .bt{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+#asc button{background:rgba(8,40,60,.5);border:1px solid #38bdf8;color:#e0faff;font:600 11px/1 var(--mono);letter-spacing:.22em;padding:12px 18px;border-radius:24px;cursor:pointer;text-transform:uppercase}
+#asc button.rosso{border-color:#fb7185;color:#fecdd3;background:rgba(80,10,30,.45)}
+#asc button[hidden]{display:none}
+#asc.fatto .an,#asc.fatto .tm{display:none}
+#asc .res{max-width:min(760px,90vw);text-align:left;font:400 14px/1.55 Inter,system-ui,sans-serif;color:#e0faff;max-height:40vh;overflow:auto}
+#asc .res h3{font:600 11px/1 var(--mono);letter-spacing:.3em;color:#67e8f9;margin:14px 0 6px}
+#asc .res li{margin:3px 0 3px 18px}
 </style>
 </head>
 <body>
@@ -657,6 +686,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
     <div class="tit"><b>FIM</b><small>Il tuo assistente personale</small></div>
     <div id="vpill" role="button" tabindex="0" aria-label="Parla con FIM"><canvas id="vwave"></canvas><span class="mic">🎙</span></div>
     <div class="tag">ASCOLTA · PENSA · FA</div>
+    <button id="rec" type="button" title="FIM registra la riunione in silenzio e poi la sintetizza">Ascolta riunione</button>
   </section>
   <section id="stat" class="card glass"><h2><span class="lbl">Stato del sistema</span></h2>
     <div class="rg" id="st-rg"></div>
@@ -686,6 +716,16 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
   <button class="db" data-i="3" aria-pressed="false" style="--c:#34d399"><span class="o"><i></i></span>Mercati</button>
   <button class="db" data-i="4" aria-pressed="false" style="--c:#f472b6"><span class="o"><i></i></span>Svago</button>
 </nav>
+
+<div id="asc" aria-live="polite" aria-label="Modalità ascolto">
+  <div class="lb"><i></i><span id="asc-lb">MODALITÀ ASCOLTO</span></div>
+  <div class="an"><svg viewBox="0 0 200 200" aria-hidden="true"><g class="g1"><circle cx="100" cy="100" r="94" fill="none" stroke="#fb7185" stroke-width="1.2" stroke-dasharray="2 6" opacity=".7"/></g><g class="g2"><circle cx="100" cy="100" r="82" fill="none" stroke="#22d3ee" stroke-width="2" stroke-dasharray="70 30 14 40 6 100" opacity=".85"/></g><circle cx="100" cy="100" r="70" fill="none" stroke="rgba(34,211,238,.35)" stroke-width=".7"/></svg><canvas id="asc-wave"></canvas></div>
+  <div class="tm" id="asc-tm">00:00</div>
+  <div class="sub" id="asc-sub">Sto in silenzio e prendo appunti. Di' «FIM, fine ascolto» o premi Termina.</div>
+  <div class="st" id="asc-st"></div>
+  <div class="res" id="asc-res" hidden></div>
+  <div class="bt"><button id="asc-stop" class="rosso" type="button">Termina e sintetizza</button><button id="asc-ripr" type="button" hidden>Riprendi l'ascolto</button><button id="asc-mappa" type="button" hidden>Apri la mappa</button><button id="asc-x" type="button" hidden>Chiudi</button></div>
+</div>
 
 <div id="call" aria-live="polite" aria-label="Chiamata con FIM">
   <div class="ctop"><span class="lbl">Collegamento vocale</span><span id="ctime">00:00</span></div>
@@ -748,7 +788,8 @@ const C=[
   ['Pipa','Fumo lento',['Tabacchi provati']],
   ['Arte','Tecnica mista',['Idee e riferimenti']]]},
  {n:'Clienti',c:'#38bdf8',d:'Tutti i clienti: HubSpot e quello che racconti a FIM.',dinamico:'clienti',items:[]},
- {n:'Persone',c:'#fbbf24',d:'Famiglia, amici, clienti: schede, episodi e ricorrenze. Privato.',dinamico:'persone',items:[]}
+ {n:'Persone',c:'#fbbf24',d:'Famiglia, amici, clienti: schede, episodi e ricorrenze. Privato.',dinamico:'persone',items:[]},
+ {n:'Riunioni',c:'#fb7185',d:'Le riunioni ascoltate da FIM: sintesi, mappa, decisioni e cose da fare.',dinamico:'riunioni',items:[]}
 ];
 
 const cv=document.getElementById('c'),x=cv.getContext('2d');
@@ -1166,6 +1207,8 @@ function costruisciLivello(figli,col,g){const nodi=[],archi=[],cn={x:0,y:0,z:0,r
 async function chiediClienti(corpo){const r=await fetch('/api/clienti',{method:'POST',headers:{'Content-Type':'application/json','x-brain-key':localStorage.getItem('brain.codice')||''},body:JSON.stringify(corpo)});const j=await r.json();if(!j.collegato)throw new Error(j.errore||'HubSpot non raggiungibile');return j}
 const CLI_COL='#38bdf8';
 const PER_COL='#fbbf24';
+const RIU_COL='#fb7185';
+async function chiediAscolto(corpo){const r=await fetch('/api/ascolto',{method:'POST',headers:{'Content-Type':'application/json','x-brain-key':localStorage.getItem('brain.codice')||''},body:JSON.stringify(corpo)});const j=await r.json();if(!j.ok)throw new Error(j.errore||'Archivio riunioni non raggiungibile');return j}
 async function chiediPersone(corpo){const r=await fetch('/api/persone',{method:'POST',headers:{'Content-Type':'application/json','x-brain-key':localStorage.getItem('brain.codice')||''},body:JSON.stringify(corpo)});const j=await r.json();if(!j.collegato)throw new Error(j.errore||'Archivio non raggiungibile');return j}
 function figliDinamici(n){const g=n.g;
  if(n.t==='hub'&&!n.lab&&g&&g.dinamico==='clienti')return{nome:'Clienti',col:CLI_COL,g,figli:[
@@ -1180,6 +1223,12 @@ function figliDinamici(n){const g=n.g;
  if(n.gruppo)return{nome:n.nomeG||n.lab,col:CLI_COL,g,figli:n.gruppo.length?n.gruppo.map(x=>({lab:x.n,desc:x.sub,cliente:x.id})):[{lab:'Nessuna azienda',desc:'Questo gruppo è vuoto.',foglia:true,lista:[]}]};
  if(n.cliente)return chiediClienti({id:n.cliente}).then(j=>{const d=j.dossier;
   return{nome:d.nome,col:CLI_COL,g,figli:[{lab:'Anagrafica',desc:d.sottotitolo,sub:'SCHEDA',lista:d.anagrafica,foglia:true},...d.rami.map(r=>({lab:r.lab,desc:r.desc,sub:'DOSSIER · '+d.nome.toUpperCase(),lista:r.lista,foglia:true}))]}});
+ if(n.t==='hub'&&!n.lab&&g&&g.dinamico==='riunioni')return chiediAscolto({azione:'elenco'}).then(j=>{const v=j.riunioni||[];
+  const dt=x=>new Date(x).toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'});
+  return{nome:'Riunioni',col:RIU_COL,g,figli:v.length?v.map(r=>({lab:r.titolo||'Riunione',desc:[dt(r.iniziata),r.azienda,r.stato!=='pronta'?r.stato.replace('_',' '):''].filter(Boolean).join(' · '),riunione:r.id})):[{lab:'Nessuna riunione',desc:'Premi «Ascolta riunione» o di\' a FIM «modalità ascolto».',foglia:true,lista:[]}]}});
+ if(n.riunione)return chiediAscolto({azione:'dettaglio',id:n.riunione}).then(j=>{const d=j.riunione;
+  if(d.stato!=='pronta')return{nome:d.nome,col:RIU_COL,g,figli:[{lab:d.stato==='errore'?'Sintesi non riuscita':'In elaborazione',desc:d.errore||'Ci sto lavorando.',sub:'RIUNIONE',lista:[d.errore||''],foglia:true}]};
+  return{nome:d.nome,col:RIU_COL,g,figli:d.rami.map(r=>({lab:r.lab,desc:r.desc,sub:'RIUNIONE · '+d.nome.toUpperCase(),lista:r.lista,foglia:true}))}});
  if(n.t==='hub'&&!n.lab&&g&&g.dinamico==='persone')return chiediPersone({}).then(j=>({nome:'Persone',col:PER_COL,g,figli:[
   ...j.gruppi.map(x=>({lab:x.nome+' · '+x.totale,desc:x.desc,persGruppo:x.lista,nomeG:x.nome})),
   {lab:'Ricorrenze in arrivo',desc:j.ricorrenze.length?j.ricorrenze.length+' nei prossimi 30 giorni':'Nessuna nei prossimi 30 giorni',sub:'PROSSIMI 30 GIORNI',lista:j.ricorrenze,foglia:true}]}));
@@ -1464,12 +1513,79 @@ btn.onclick=async()=>{
       onDisconnect:()=>{if(call.classList.contains('on')){idle();setTimeout(caricaRicordi,2500);setTimeout(caricaRicordi,60000)}},
       onError:()=>{stato.textContent='La chiamata ha avuto un problema.'},
       onModeChange:({mode})=>{const s=mode==='speaking';window.__fimTalk=s;fase(s?'parla':'ascolta')},
-      clientTools:{mostra_scheda:async({scheda})=>{window.fimMostra?.(String(scheda||''));return 'ok'},ingrandisci_scheda:async({scheda})=>{const n=String(scheda||'');if(n==='chiudi')window.fimChiudi?.();else window.fimIngrandisci?.(n);return 'ok'}},
+      clientTools:{modalita_ascolto:async({titolo,cliente})=>{setTimeout(async()=>{await chiudi();window.fimAscolto({titolo:String(titolo||''),cliente:String(cliente||'')})},4000);return 'ok: tra quattro secondi la chiamata si chiude e parte la registrazione silenziosa'},mostra_scheda:async({scheda})=>{window.fimMostra?.(String(scheda||''));return 'ok'},ingrandisci_scheda:async({scheda})=>{const n=String(scheda||'');if(n==='chiudi')window.fimChiudi?.();else window.fimIngrandisci?.(n);return 'ok'}},
       onMessage:({message,source})=>{const m=String(message||'').trim();if(!m)return;aggiungi(source==='user'?'u':'f',m);if(source==='user'){fase('pensa');window.fimDaFrase?.(m)}}
     });
     busy=false;
   }catch(e){idle();stato.textContent='Non riesco a collegarmi a FIM.'}
 };
+
+// ---------- Modalità Ascolto: registra la riunione in silenzio, a pezzi di un minuto ----------
+const ASC_KEY='brain.ascolto',PEZZO_MS=60000;
+const asc={on:false,id:null,n:0,t0:0,stream:null,rec:null,coda:[],invio:false,ac:null,an:null,raf:0,tick:0,lock:null,mime:'',cliente:'',titolo:''};
+const A=i=>$('asc-'+i);
+function ascStato(t){A('st').textContent=t||''}
+function ascSalva(){try{localStorage.setItem(ASC_KEY,JSON.stringify({id:asc.id,n:asc.n,t0:asc.t0,cliente:asc.cliente,titolo:asc.titolo}))}catch(e){}}
+function ascPulisci(){try{localStorage.removeItem(ASC_KEY)}catch(e){}}
+function ascMostra(modo){const o=$('asc');o.classList.add('on');o.classList.toggle('lavora',modo==='lavora');o.classList.toggle('fatto',modo==='fatto');
+  A('stop').hidden=modo!=='rec';A('ripr').hidden=modo!=='ripresa';A('mappa').hidden=modo!=='fatto';A('x').hidden=!(modo==='fatto'||modo==='errore'||modo==='ripresa');
+  A('res').hidden=modo!=='fatto';if(modo==='ripresa')A('stop').hidden=false}
+function ascTimer(){clearInterval(asc.tick);asc.tick=setInterval(()=>{const s=(Date.now()-asc.t0)/1000|0;A('tm').textContent=(s>=3600?String(s/3600|0)+':':'')+String((s/60|0)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},1000)}
+function ascOnda(){const cv=A('wave'),g=cv.getContext('2d'),d=new Uint8Array(256);
+  const loop=()=>{const w=cv.width=cv.clientWidth*2,h=cv.height=cv.clientHeight*2;g.clearRect(0,0,w,h);
+    if(asc.an){asc.an.getByteTimeDomainData(d);g.beginPath();for(let i=0;i<d.length;i++){const x=i/(d.length-1)*w,y=h/2+(d[i]-128)/128*h*1.6;i?g.lineTo(x,y):g.moveTo(x,y)}
+      g.strokeStyle='#67e8f9';g.lineWidth=3;g.shadowColor='#22d3ee';g.shadowBlur=12;g.stroke()}
+    asc.raf=requestAnimationFrame(loop)};cancelAnimationFrame(asc.raf);loop()}
+async function ascInvia(){if(asc.invio)return;asc.invio=true;
+  while(asc.coda.length){const p=asc.coda[0];
+    try{const b64=await new Promise((ok,ko)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]);fr.onerror=ko;fr.readAsDataURL(p.blob)});
+      const r=await fetch('/api/ascolto',{method:'POST',headers:{'Content-Type':'application/json','x-brain-key':codice},body:JSON.stringify({azione:'pezzo',id:asc.id,n:p.n,audio:b64,tipo:asc.mime})});
+      const j=await r.json();if(!j.ok)throw new Error(j.errore);
+      asc.coda.shift();if(j.testo){const ult=j.testo.split('\n').pop().replace(/^Voce \d+:\s*/,'');A('sub').textContent='«'+(ult.length>180?'…'+ult.slice(-180):ult)+'»'}
+      ascStato(asc.coda.length?asc.coda.length+' pezzi in coda':'');
+      if(j.fine&&asc.on){ascFerma();break}
+    }catch(e){ascStato('Rete instabile, riprovo… ('+asc.coda.length+' in coda)');await new Promise(r=>setTimeout(r,5000))}}
+  asc.invio=false}
+function ascGiro(){if(!asc.on)return;const r=new MediaRecorder(asc.stream,asc.mime?{mimeType:asc.mime,audioBitsPerSecond:32000}:{audioBitsPerSecond:32000});const parti=[];asc.rec=r;
+  r.ondataavailable=e=>{if(e.data&&e.data.size)parti.push(e.data)};
+  r.onstop=()=>{if(parti.length){asc.coda.push({n:asc.n++,blob:new Blob(parti,{type:asc.mime||'audio/webm'})});ascSalva();ascInvia()}if(asc.on)ascGiro();else ascChiudi()};
+  r.start();setTimeout(()=>{if(r.state==='recording')r.stop()},PEZZO_MS)}
+async function ascAvvia({titolo='',cliente='',riprendi=null}={}){
+  if(asc.on)return;if(!codice){mostraGate();return}
+  try{asc.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true}})}
+  catch(e){stato.textContent='Per ascoltare la riunione serve il permesso del microfono.';return}
+  asc.mime=['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||'';
+  if(riprendi){Object.assign(asc,{id:riprendi.id,n:riprendi.n,t0:riprendi.t0,cliente:riprendi.cliente||'',titolo:riprendi.titolo||''})}
+  else{try{const r=await fetch('/api/ascolto',{method:'POST',headers:{'Content-Type':'application/json','x-brain-key':codice},body:JSON.stringify({azione:'inizia',titolo})});const j=await r.json();if(!j.ok)throw new Error(j.errore);
+      Object.assign(asc,{id:j.id,n:0,t0:Date.now(),cliente,titolo});if(!j.sintesiPronta)ascStato('Nota: manca la chiave di Claude, salvo la trascrizione e sintetizzo appena c\'è.')}
+    catch(e){asc.stream.getTracks().forEach(t=>t.stop());stato.textContent='Non riesco ad avviare l\'ascolto: '+(e.message||'errore');return}}
+  asc.on=true;ascSalva();
+  try{asc.ac=new AudioContext();asc.an=asc.ac.createAnalyser();asc.an.fftSize=512;asc.ac.createMediaStreamSource(asc.stream).connect(asc.an)}catch(e){}
+  try{asc.lock=await navigator.wakeLock?.request('screen')}catch(e){}
+  A('lb').textContent='MODALITÀ ASCOLTO';A('sub').textContent='Sto in silenzio e prendo appunti. Di\' «FIM, fine ascolto» o premi Termina.';A('res').innerHTML='';
+  ascMostra('rec');ascTimer();ascOnda();ascGiro()}
+function ascFerma(){if(!asc.on)return;asc.on=false;A('lb').textContent='CHIUDO LA REGISTRAZIONE';ascMostra('lavora');
+  if(asc.rec&&asc.rec.state==='recording')asc.rec.stop();else ascChiudi()}
+async function ascChiudi(){
+  try{asc.stream?.getTracks().forEach(t=>t.stop())}catch(e){}try{asc.ac?.close()}catch(e){}asc.an=null;clearInterval(asc.tick);try{asc.lock?.release()}catch(e){}
+  $('asc').classList.add('lavora');A('lb').textContent='ELABORO LA RIUNIONE';A('sub').textContent='Trascrivo gli ultimi pezzi e preparo sintesi e mappa. Un minuto, Capo.';
+  while(asc.coda.length||asc.invio){ascStato('Invio gli ultimi pezzi… '+asc.coda.length);await new Promise(r=>setTimeout(r,1000));if(!asc.invio&&asc.coda.length)ascInvia()}
+  ascStato('');
+  try{const r=await fetch('/api/ascolto',{method:'POST',headers:{'Content-Type':'application/json','x-brain-key':codice},body:JSON.stringify({azione:'fine',id:asc.id,cliente:asc.cliente||undefined})});const j=await r.json();
+    if(!j.ok)throw new Error(j.errore);ascPulisci();ascRisultato(j.riunione)}
+  catch(e){A('lb').textContent='SINTESI NON RIUSCITA';A('sub').textContent=(e.message||'errore')+'. La trascrizione è salvata: la riprovo dal neurone Riunioni.';ascPulisci();ascMostra('errore')}}
+function ascRisultato(d){asc.ultimo=d;A('lb').textContent='RIUNIONE ARCHIVIATA';A('sub').textContent=d.nome;
+  const sez=d.rami.slice(0,6).map(r=>'<h3>'+esc(r.lab.toUpperCase())+'</h3><ul>'+r.lista.slice(0,5).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>').join('');
+  A('res').innerHTML=sez;ascMostra('fatto');setTimeout(caricaRicordi,1500)}
+A('stop').onclick=()=>{if(asc.on)ascFerma();else{const v=JSON.parse(localStorage.getItem(ASC_KEY)||'null');if(v){Object.assign(asc,v);ascMostra('lavora');ascChiudi()}}};
+A('ripr').onclick=()=>{const v=JSON.parse(localStorage.getItem(ASC_KEY)||'null');$('asc').classList.remove('on');if(v)ascAvvia({riprendi:v})};
+A('x').onclick=()=>$('asc').classList.remove('on');
+A('mappa').onclick=()=>{$('asc').classList.remove('on');const d=asc.ultimo;window.fimApriNome?.('Riunioni');if(d)setTimeout(()=>window.fimApriNome?.(d.nome),2800)};
+$('rec').onclick=()=>ascAvvia({});
+window.fimAscolto=o=>ascAvvia(o||{});
+// riunione interrotta (pagina ricaricata, PC riavviato): propongo di riprendere o chiudere
+{const v=(()=>{try{return JSON.parse(localStorage.getItem(ASC_KEY)||'null')}catch(e){return null}})();
+  if(v&&v.id&&codice){A('lb').textContent='RIUNIONE INTERROTTA';A('tm').textContent='';A('sub').textContent='Avevo una riunione in ascolto. La riprendo o la chiudo e la sintetizzo?';ascMostra('ripresa')}}
 </script>
 </body>
 </html>

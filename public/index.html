@@ -746,7 +746,8 @@ const C=[
   ['Tennis','Partite e tecnica',['Prenotazione campo','Meteo della partita']],
   ['Whisky','Percorso Macallan',['Schede di degustazione']],
   ['Pipa','Fumo lento',['Tabacchi provati']],
-  ['Arte','Tecnica mista',['Idee e riferimenti']]]}
+  ['Arte','Tecnica mista',['Idee e riferimenti']]]},
+ {n:'Clienti',c:'#38bdf8',d:'Tutti i clienti: HubSpot e quello che racconti a FIM.',dinamico:'clienti',items:[]}
 ];
 
 const cv=document.getElementById('c'),x=cv.getContext('2d');
@@ -1122,7 +1123,10 @@ function polvere(){if(rm)return;polv.forEach(p=>{p.y-=p.v;p.x+=Math.sin(tick/200
 let mira=null,miraT=0,ryT=null,vy0=null,focus0=null;
 function decifra(el,txt,dur=520){const ch='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&@$▓░',t0=performance.now();el.textContent='';
  const f=()=>{const k=Math.min(1,(performance.now()-t0)/dur),n=Math.floor(txt.length*k);let o=txt.slice(0,n);for(let i=n;i<Math.min(txt.length,n+6);i++)o+=txt[i]===' '?' ':ch[Math.random()*ch.length|0];el.textContent=o;if(k<1)requestAnimationFrame(f);else el.textContent=txt};f()}
-function cineApri(n){const fl=figliDi(n);if(fl&&!n.foglia){document.getElementById('holo')?.classList.remove('on');return tuffo(n,fl)}
+function cineApri(n){const fl=figliDi(n);
+ if(fl&&typeof fl.then==='function'){document.getElementById('holo')?.classList.remove('on');mira=n;miraT=performance.now();window.__miraTxt='ACQUISIZIONE DATI…';if(vy0===null){vy0=vy;focus0=focus}vy=0;ryT=Math.atan2(n.x,n.z)+Math.PI;document.body.classList.add('mirino');
+  fl.then(r=>{window.__miraTxt=null;if(r&&r.figli&&r.figli.length)tuffo(n,r);else cineChiudi()}).catch(e=>{window.__miraTxt='DATI NON DISPONIBILI';setTimeout(()=>{window.__miraTxt=null;cineChiudi()},1800)});return}
+ if(fl&&!n.foglia){document.getElementById('holo')?.classList.remove('on');return tuffo(n,fl)}
  const g=n.g,h=document.getElementById('holo');sel=n;mira=n;miraT=performance.now();
  if(vy0===null){vy0=vy;focus0=focus}vy=0;focus=g;ryT=Math.atan2(n.x,n.z)+Math.PI;
  document.body.classList.add('mirino');h.classList.remove('on','via');h.style.setProperty('--hc',g.c);
@@ -1130,7 +1134,7 @@ function cineApri(n){const fl=figliDi(n);if(fl&&!n.foglia){document.getElementBy
  setTimeout(()=>{ // dopo la rotazione: proiezione
   const sx=n.sx>cx0(),w=340;h.classList.toggle('sx',!sx);
   const L=sx?Math.min(W-w-30,n.sx+R*1.05):Math.max(30,n.sx-R*1.05-w);h.style.left=L+'px';h.style.top=Math.max(70,Math.min(H-380,n.sy-120))+'px';
-  decifra(document.getElementById('h-cod'),(n.foglia?'AZIONE':hub?'AREA':'NODO')+' // '+g.n.toUpperCase()+' // '+String((N.indexOf(n)*7919)%9000+1000));
+  decifra(document.getElementById('h-cod'),(n.foglia?(/^DOSSIER/.test(n.sub||'')?'DOSSIER':n.sub==='SCHEDA'?'SCHEDA':'AZIONE'):hub?'AREA':'NODO')+' // '+g.n.toUpperCase()+' // '+String((N.indexOf(n)*7919)%9000+1000));
   decifra(document.getElementById('h-tit'),tit,600);document.getElementById('h-desc').textContent='';decifra(document.getElementById('h-desc'),desc||'',800);
   decifra(document.getElementById('h-sub'),sub,500);
   const ul=document.getElementById('h-list');ul.innerHTML='';lista.forEach((t,i)=>{const li=document.createElement('li');ul.appendChild(li);setTimeout(()=>decifra(li,t,450),250+i*120)});
@@ -1143,7 +1147,7 @@ function disegnaMira(){if(!mira)return;const n=mira,k=Math.min(1,(performance.no
  const d=60-42*e,l=10;x.save();x.strokeStyle=c;x.lineWidth=2;x.shadowColor=c;x.shadowBlur=12;
  [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>{x.beginPath();x.moveTo(X+a*d,Y+b*(d-l));x.lineTo(X+a*d,Y+b*d);x.lineTo(X+a*(d-l),Y+b*d);x.stroke()});
  x.lineWidth=1;x.setLineDash([4,6]);x.lineDashOffset=-tick;x.beginPath();x.arc(X,Y,d+10,0,7);x.stroke();x.setLineDash([]);
- if(k>=1){x.font='500 10px "Share Tech Mono",monospace';x.fillStyle=c;x.textAlign='center';x.fillText('BERSAGLIO AGGANCIATO',X,Y-d-18);
+ if(k>=1){x.font='500 10px "Share Tech Mono",monospace';x.fillStyle=c;x.textAlign='center';x.fillText(window.__miraTxt||'BERSAGLIO AGGANCIATO',X,Y-d-18);
   const h=document.getElementById('holo');if(h.classList.contains('on')){const r=h.getBoundingClientRect(),sx=!h.classList.contains('sx'),ax=sx?r.left:r.right,ay=r.top+40,q=Math.min(1,(performance.now()-miraT-650)/400);
    const ex=X+(ax-X)*q,ey=Y+(ay-Y)*q;x.lineWidth=1.4;x.beginPath();x.moveTo(X+(sx?d:-d),Y);x.lineTo(ex,ey);x.stroke();x.fillStyle='#fff';x.beginPath();x.arc(ex,ey,3,0,7);x.fill()}}
  x.restore()}
@@ -1151,12 +1155,30 @@ function disegnaMira(){if(!mira)return;const n=mira,k=Math.min(1,(performance.no
 // esplorazione: ogni nodo apre la sua rete neurale
 let pila=[];
 function costruisciLivello(figli,col,g){const nodi=[],archi=[],cn={x:0,y:0,z:0,r:9,c:'#e9fbff',t:'core'};nodi.push(cn);
- figli.forEach((f,i)=>{const [a,b,c]=fib(i,Math.max(figli.length,2)),s=.66;const nd={x:a*s,y:b*s,z:c*s,r:6.5,c:col,t:'hub',g,...f};nodi.push(nd);archi.push([cn,nd]);
+ figli.forEach((f,i)=>{const [a,b,c]=fib(i,Math.max(figli.length,2)),s=figli.length>6?.92:.7;const nd={x:a*s,y:b*s,z:c*s,r:6.5,c:col,t:'hub',g,...f};nodi.push(nd);archi.push([cn,nd]);
   for(let k=0;k<6;k++){const sp={x:nd.x+(Math.random()-.5)*.3,y:nd.y+(Math.random()-.5)*.3,z:nd.z+(Math.random()-.5)*.3,r:1.4,c:col,t:'dust',g};nodi.push(sp);archi.push([nd,sp])}});
  for(let i=0;i<200;i++){const[a,b,c]=fib(i,200),k=1.05+Math.random()*.25;nodi.push({x:a*k,y:b*k,z:c*k,r:.9,c:'#4fb3c9',t:'shell'})}
  const pool=nodi.filter(n=>n.t==='dust');for(let i=0;i<50;i++){const a=pool[Math.random()*pool.length|0],b=pool[Math.random()*pool.length|0];if(a!==b&&Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)<.7)archi.push([a,b,1])}
  N.length=0;E.length=0;N.push(...nodi);E.push(...archi);P=[]}
-function figliDi(n){const g=n.g;
+
+// rami dinamici: clienti da HubSpot e dal dossier
+async function chiediClienti(corpo){const r=await fetch('/api/clienti',{method:'POST',headers:{'Content-Type':'application/json','x-brain-key':localStorage.getItem('brain.codice')||''},body:JSON.stringify(corpo)});const j=await r.json();if(!j.collegato)throw new Error(j.errore||'HubSpot non raggiungibile');return j}
+const CLI_COL='#38bdf8';
+function figliDinamici(n){const g=n.g;
+ if(n.t==='hub'&&!n.lab&&g&&g.dinamico==='clienti')return{nome:'Clienti',col:CLI_COL,g,figli:[
+  {lab:'Situazione',desc:'In trattativa, best, a rischio disdetta, Be Leader, lead.',dim:'situazione'},
+  {lab:'Responsabile',desc:'I clienti di Federico, Gabriele, Eleonora e Monica.',dim:'responsabile'},
+  {lab:'Zona',desc:'Le province con più aziende.',dim:'zona'},
+  {lab:'Ultimi movimenti',desc:'Le aziende con l’attività più recente.',dim:'recenti'}]};
+ if(n.dim)return chiediClienti({dim:n.dim}).then(j=>{const gr=j.gruppi||[];
+  const cl=x=>({lab:x.n,desc:x.sub,cliente:x.id});
+  if(gr.length===1)return{nome:n.lab,col:CLI_COL,g,figli:gr[0].lista.map(cl)};
+  return{nome:n.lab,col:CLI_COL,g,figli:gr.map(x=>({lab:x.nome+' · '+x.totale,desc:x.desc,gruppo:x.lista,nomeG:x.nome}))}});
+ if(n.gruppo)return{nome:n.nomeG||n.lab,col:CLI_COL,g,figli:n.gruppo.length?n.gruppo.map(x=>({lab:x.n,desc:x.sub,cliente:x.id})):[{lab:'Nessuna azienda',desc:'Questo gruppo è vuoto.',foglia:true,lista:[]}]};
+ if(n.cliente)return chiediClienti({id:n.cliente}).then(j=>{const d=j.dossier;
+  return{nome:d.nome,col:CLI_COL,g,figli:[{lab:'Anagrafica',desc:d.sottotitolo,sub:'SCHEDA',lista:d.anagrafica,foglia:true},...d.rami.map(r=>({lab:r.lab,desc:r.desc,sub:'DOSSIER · '+d.nome.toUpperCase(),lista:r.lista,foglia:true}))]}});
+ return null}
+function figliDi(n){const dn=figliDinamici(n);if(dn)return dn;const g=n.g;
  if(n.t==='hub'&&!n.lab&&g)return{nome:g.n,col:g.c,g,figli:g.items.map(it=>({lab:it[0],desc:it[1],sub:'COSA POTREBBE FARE FIM',lista:it[2],it,azioni:it[2]}))};
  const it=n.it,az=n.azioni||(n.t==='item'&&it?it[2]:null);
  if(it&&az&&az.length)return{nome:it[0],col:g.c,g,figli:az.map(a=>({lab:a,desc:'Azione di FIM nel ramo '+it[0]+'.',sub:'PERCORSO',lista:[g.n,it[0]],foglia:true}))};
@@ -1201,6 +1223,7 @@ function open(n){if(document.body.classList.contains('cine'))return cineApri(n);
  else{$('pl').textContent=g.n;$('pt').textContent=n.it[0];$('pt').style.color=g.c;$('pk').textContent=n.it[1];$('pd').innerHTML='<div class="lbl">Cosa potrebbe fare FIM</div><ul style="color:'+g.c+'">'+n.it[2].map(s=>'<li><span style="color:var(--ink)">'+esc(s)+'</span></li>').join('')+'</ul>'}
  pn.classList.add('on')}
 $('x').onclick=()=>{pn.classList.remove('on');sel=null};
+window.fimApriNome=t=>{const n=N.find(n=>(n.t==='hub'||n.t==='item')&&(n.lab||(n.t==='hub'?n.g.n:n.it?.[0]))===t);if(n)open(n);return !!n};
 window.fimNodo=i=>{const L=N.filter(n=>n.t==='item'||n.t==='hub');if(L[i])open(L[i])};
 cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,ry,rx,m:0}});
 addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.m=Math.max(drag.m,Math.abs(dx)+Math.abs(dy));ry=drag.ry+dx*.006;rx=Math.max(-1.2,Math.min(1.2,drag.rx+dy*.006))});

@@ -5,8 +5,9 @@ import posta from "../lib/h/posta-strumento.js";
 import crm from "../lib/h/crm-strumento.js";
 import hubspot from "../lib/h/hubspot-strumento.js";
 import lavoro from "../lib/h/lavoro-strumento.js";
+import clienti from "../lib/h/clienti-strumento.js";
 
-const H = { memoria, agenda, posta, crm, hubspot, lavoro };
+const H = { memoria, agenda, posta, crm, hubspot, lavoro, clienti };
 
 export default function handler(req, res) {
   const h = H[String((req.query && req.query.nome) || "")];

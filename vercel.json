@@ -72,6 +72,14 @@
     {
       "source": "/api/microsoft/ritorno",
       "destination": "/api/microsoft?passo=ritorno"
+    },
+    {
+      "source": "/api/clienti-strumento",
+      "destination": "/api/strumento?nome=clienti"
+    },
+    {
+      "source": "/api/clienti",
+      "destination": "/api/plancia?nome=clienti"
     }
   ]
 }
